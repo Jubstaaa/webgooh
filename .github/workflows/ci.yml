@@ -2,6 +2,8 @@ name: CI
 
 on:
     pull_request:
+    schedule:
+        - cron: '17 5 * * 1'
     workflow_call:
         secrets:
             NEXT_PUBLIC_TURNSTILE_SITE_KEY:
@@ -66,7 +68,7 @@ jobs:
 
     image:
         needs: check
-        if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
+        if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
         permissions:
