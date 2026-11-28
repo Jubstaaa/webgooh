@@ -1,6 +1,11 @@
 {
     "name": "webgooh",
     "version": "1.0.0",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Jubstaaa/webgooh.git"
+    },
     "private": true,
     "packageManager": "bun@1.4.4",
     "type": "module",
