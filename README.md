@@ -4,7 +4,20 @@ Corporate website and blog for a software, mobile, UX/UI, SEO, cybersecurity and
 DevOps agency. Built as a single **Next.js 16 (App Router, full SSG)** application
 with an embedded **Payload CMS 3** and **SQLite**.
 
-## Stack
+## Getting started
+
+```bash
+bun install
+cp .env.example .env        # fill in the values
+bun run dev                 # http://localhost:3000
+```
+
+Admin panel: `http://localhost:3000/admin`. On first run, create the initial admin
+user through the panel’s sign-up screen.
+
+## Development
+
+Built with:
 
 | Layer            | Technology                                            |
 | ---------------- | ----------------------------------------------------- |
@@ -17,18 +30,7 @@ with an embedded **Payload CMS 3** and **SQLite**.
 | Package manager  | Bun                                                   |
 | Deployment       | Docker + docker compose                               |
 
-## Getting started
-
-```bash
-bun install
-cp .env.example .env        # fill in the values
-bun run dev                 # http://localhost:3000
-```
-
-Admin panel: `http://localhost:3000/admin`. On first run, create the initial admin
-user through the panel’s sign-up screen.
-
-## Scripts
+### Scripts
 
 | Command                  | Description                              |
 | ------------------------ | ---------------------------------------- |
@@ -45,6 +47,25 @@ user through the panel’s sign-up screen.
 | `bun run generate:types` | Generate Payload TypeScript types        |
 | `bun run migrate:create` | Generate a migration (Node 26)           |
 | `bun run migrate:check`  | Fail if the config differs from `src/migrations` |
+
+### Project structure
+
+Grouped by route, colocated: code lives next to the only route that uses it and
+moves to a shared folder once a second user appears.
+
+```
+src/
+  app/(frontend)/            # public site
+    _components/             # site-wide layout parts (header, footer, nav, cursor)
+      home/                  # home page sections (page.tsx is the group root)
+    blog/_components/        # parts used only by /blog (likewise hakkimizda/,
+                             # hizmetlerimiz/, iletisim/, referanslar/)
+  app/(payload)/             # Payload admin + REST (generated)
+  components/                # UI used by more than one route
+  collections/ globals/ fields/ hooks/   # Payload config, per Payload's layout
+  lib/                       # queries, cache tags, media, seo, site constants
+  access.ts                  # Payload access helpers
+```
 
 ## Rendering & revalidation
 
@@ -81,7 +102,32 @@ the Payload hooks.
 - Security headers (HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
   configured in `next.config.mjs`.
 
-## Docker
+## Database migrations
+
+Production runs with `NODE_ENV=production`, where Payload never pushes schema, so `src/migrations` is the only way a schema change reaches the live SQLite database. Pending migrations run automatically at server start (`prodMigrations` in `src/payload.config.ts`, triggered by `src/instrumentation.ts`), before the container turns healthy. CI's `image` job proves every migration applies to an empty database on each pull request; the deploy snapshots the live database first. A failing migration fails the health check, and the deploy rolls back and restores the snapshot instead of going live.
+
+Migrations must stay backward compatible for one release: add columns and tables, do not rename or drop what the running release still reads. A manual rollback without `restore_snapshot` runs the previous image on the migrated schema, so it must still work there; drop the old column in a later release.
+
+Local development keeps using push mode; never run `bun run migrate` against a database that development pushed to.
+
+### Upgrading Payload or changing a collection
+
+1. Bump every `payload` / `@payloadcms/*` package to the same version (or edit the collection), then run `bun run migrate:create <name>` under Node 26 (`fnm exec --using=26 bun run migrate:create <name>`).
+2. Review the generated SQL in `src/migrations/` and commit it with the change. CI's `bun run migrate:check` fails when the Payload config and the committed migrations disagree, which is what catches an upgrade that quietly adds a column.
+3. Merge: the deploy snapshots the live database, then applies the migration at start. The nightly Cronicle "droplet backup" stays the off-host copy.
+4. After the deploy, `bun run migrate:status` (or `select * from payload_migrations` on the droplet) shows it applied.
+
+The first migration is a baseline of the 3.94 schema. On a database that already has it (production) it only records itself in `payload_migrations`. On an empty one it builds the schema.
+
+## Dependency audit
+
+CI runs `bun run audit` (`bun audit --audit-level=high`) and fails on any high or critical advisory, with no exceptions.
+
+`package.json` overrides `happy-dom` to `^21.0.4`: Payload 3.x pins `@lexical/headless` 0.50, which asks for `happy-dom` 20 (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8). Lexical 0.53 already uses `happy-dom` 21, and the site never runs Lexical's server-side HTML conversion, so the newer version is a drop-in. Drop the override once Payload ships `@lexical/headless` ≥ 0.53.
+
+## Deployment
+
+### Docker
 
 ```bash
 docker build --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=... .
@@ -127,48 +173,6 @@ context. At start the server applies pending migrations to the real database.
   repository's `docker-compose.yml`, whose healthcheck probes it, so an image
   built before it existed never turns healthy. To go back that far, deploy that
   release's `docker-compose.yml` by hand.
-
-## Project structure
-
-Grouped by route, colocated: code lives next to the only route that uses it and
-moves to a shared folder once a second user appears.
-
-```
-src/
-  app/(frontend)/            # public site
-    _components/             # site-wide layout parts (header, footer, nav, cursor)
-      home/                  # home page sections (page.tsx is the group root)
-    blog/_components/        # parts used only by /blog (likewise hakkimizda/,
-                             # hizmetlerimiz/, iletisim/, referanslar/)
-  app/(payload)/             # Payload admin + REST (generated)
-  components/                # UI used by more than one route
-  collections/ globals/ fields/ hooks/   # Payload config, per Payload's layout
-  lib/                       # queries, cache tags, media, seo, site constants
-  access.ts                  # Payload access helpers
-```
-
-## Database migrations
-
-Production runs with `NODE_ENV=production`, where Payload never pushes schema, so `src/migrations` is the only way a schema change reaches the live SQLite database. Pending migrations run automatically at server start (`prodMigrations` in `src/payload.config.ts`, triggered by `src/instrumentation.ts`), before the container turns healthy. CI's `image` job proves every migration applies to an empty database on each pull request; the deploy snapshots the live database first. A failing migration fails the health check, and the deploy rolls back and restores the snapshot instead of going live.
-
-Migrations must stay backward compatible for one release: add columns and tables, do not rename or drop what the running release still reads. A manual rollback without `restore_snapshot` runs the previous image on the migrated schema, so it must still work there; drop the old column in a later release.
-
-Local development keeps using push mode; never run `bun run migrate` against a database that development pushed to.
-
-### Upgrading Payload or changing a collection
-
-1. Bump every `payload` / `@payloadcms/*` package to the same version (or edit the collection), then run `bun run migrate:create <name>` under Node 26 (`fnm exec --using=26 bun run migrate:create <name>`).
-2. Review the generated SQL in `src/migrations/` and commit it with the change. CI's `bun run migrate:check` fails when the Payload config and the committed migrations disagree, which is what catches an upgrade that quietly adds a column.
-3. Merge: the deploy snapshots the live database, then applies the migration at start. The nightly Cronicle "droplet backup" stays the off-host copy.
-4. After the deploy, `bun run migrate:status` (or `select * from payload_migrations` on the droplet) shows it applied.
-
-The first migration is a baseline of the 3.94 schema. On a database that already has it (production) it only records itself in `payload_migrations`. On an empty one it builds the schema.
-
-## Dependency audit
-
-CI runs `bun run audit` (`bun audit --audit-level=high`) and fails on any high or critical advisory, with no exceptions.
-
-`package.json` overrides `happy-dom` to `^21.0.4`: Payload 3.x pins `@lexical/headless` 0.50, which asks for `happy-dom` 20 (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8). Lexical 0.53 already uses `happy-dom` 21, and the site never runs Lexical's server-side HTML conversion, so the newer version is a drop-in. Drop the override once Payload ships `@lexical/headless` ≥ 0.53.
 
 ## License
 
