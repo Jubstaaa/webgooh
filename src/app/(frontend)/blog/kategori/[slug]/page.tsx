@@ -12,9 +12,8 @@ interface PageProps {
 export default async function CategoryPage({ params }: PageProps) {
     const { slug } = await params
     const categories = await getCategories()
-    const category = categories.find(item => item.slug === slug)
 
-    if (!category) notFound()
+    if (!categories.some(item => item.slug === slug)) notFound()
 
     return <Blog categorySlug={slug} />
 }

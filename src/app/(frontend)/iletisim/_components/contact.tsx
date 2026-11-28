@@ -19,7 +19,7 @@ export async function Contact() {
             value: settings.email,
         },
         settings.phonePrimary && {
-            href: `tel:${settings.phonePrimary.replace(/\s/g, '')}`,
+            href: `tel:${settings.phonePrimary.replaceAll(/\s/g, '')}`,
             icon: Phone,
             label: 'Telefon',
             value: settings.phonePrimary,
