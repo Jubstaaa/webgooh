@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Base images are pinned by digest (Dependabot's docker ecosystem bumps them):
+# Base images are pinned by digest (Renovate bumps them):
 # Bun matches packageManager in package.json, Node matches CI's setup-node.
 
 # ─── deps ────────────────────────────────────────────────────────────────

@@ -2,8 +2,6 @@ name: CI
 
 on:
     pull_request:
-    # deploy.yml runs the same gate before every release. Only the two build-time
-    # values are passed in, so the deploy's SSH secrets never reach this job.
     workflow_call:
         secrets:
             NEXT_PUBLIC_TURNSTILE_SITE_KEY:
@@ -23,9 +21,6 @@ env:
 
 jobs:
     check:
-        # A push to main is a merged PR: the ruleset requires branches to be up
-        # to date, so this job already passed on exactly that tree. A manual or
-        # Dependabot-dispatched deploy (workflow_dispatch) runs it again.
         if: github.event_name != 'push'
         runs-on: ubuntu-latest
         timeout-minutes: 15
@@ -33,8 +28,6 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-                  # gitleaks scans every commit, not just the newest one: a
-                  # secret added and removed inside one PR stays in history.
                   fetch-depth: 0
             - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
@@ -44,24 +37,13 @@ jobs:
             - run: bun run lint
             - run: bun run typecheck
             - run: bun run test
-            # Dead files, exports and dependencies (knip.json), copy-paste above 3 %
-            # (.jscpd.json), and import cycles, orphans and dev-only imports in
-            # runtime code (.dependency-cruiser.cjs).
             - run: bun run knip
             - run: bun run jscpd
             - run: bun run depcruise
-            # Payload's CLI runs on Node (its tsx loader hooks do not work under
-            # Bun); 26 matches the runner image in the Dockerfile.
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 26
-            # Fails when a collection or a Payload upgrade changes the schema
-            # without a committed migration: production never pushes schema, so
-            # that change would otherwise reach the live database only as errors.
             - run: bun run migrate:check
-            # The generated types and admin import map are committed; a config
-            # change that forgets to regenerate them fails here instead of
-            # typechecking against a stale schema or losing an admin component.
             - name: Generated Payload files are up to date
               env:
                   NODE_ENV: production
@@ -70,11 +52,8 @@ jobs:
                   bun run generate:types
                   bun run generate:importmap
                   git diff --exit-code -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
-            # Fails on any high or critical advisory (see README: Dependency audit).
             - run: bun run audit
             - name: gitleaks (full history)
-              # gitleaks exits 0 when git cannot read the repository ("0 commits
-              # scanned"), so the commit count is checked as well.
               run: |
                   out=$(docker run --rm -v "$PWD:/repo:ro" \
                       zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
@@ -109,16 +88,10 @@ jobs:
               uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
               with:
                   images: ${{ env.IMAGE }}
-                  # `candidate` is what docker-compose.yml runs below (IMAGE_TAG);
-                  # the full commit SHA is what deploy and rollback address.
                   tags: |
                       type=raw,value=candidate
                       type=sha,format=long,prefix=
             - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-            # The Dockerfile migrates an empty database and runs `next build`
-            # against it: no live data reaches the runner. Pull requests build
-            # with Cloudflare's always-pass Turnstile test key; a release with
-            # the real one.
             - name: Build candidate
               uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
@@ -140,9 +113,6 @@ jobs:
                   severity: HIGH,CRITICAL
                   ignore-unfixed: true
                   exit-code: '1'
-            # The production compose file itself, so CI exercises the same
-            # healthcheck (/api/health), memory limit and boot path the droplet
-            # runs: an empty database that every migration is applied to at start.
             - name: Start candidate
               env:
                   IMAGE_TAG: candidate
@@ -172,8 +142,6 @@ jobs:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            # Push the exact image that passed the smoke test, by SHA only: :latest
-            # moves in deploy.yml after production reports healthy.
             - name: Push the SHA tag
               if: github.ref == 'refs/heads/main'
               run: docker push "$IMAGE:$GITHUB_SHA"
