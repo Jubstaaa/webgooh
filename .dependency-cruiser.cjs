@@ -1,11 +1,6 @@
 module.exports = {
+    extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
-        {
-            from: {},
-            name: 'no-circular',
-            severity: 'error',
-            to: { circular: true },
-        },
         {
             from: {
                 orphan: true,
@@ -13,7 +8,6 @@ module.exports = {
                     '\\.d\\.ts$',
                     '(^|/)tsconfig\\.json$',
                     '\\.test\\.tsx?$',
-
                     '^src/app/.*/(page|layout|not-found|error|loading|route|template|default|opengraph-image|apple-icon|icon|manifest|robots|sitemap)\\.(tsx?|js)$',
                     '^src/app/(apple-icon|opengraph-image|manifest|robots|sitemap|layout|not-found)\\.tsx?$',
                     '^src/(instrumentation|proxy|payload\\.config)\\.ts$',
@@ -35,22 +29,8 @@ module.exports = {
                 pathNot: ['node_modules/@types/'],
             },
         },
-        {
-            from: {},
-            name: 'not-to-unresolvable',
-            severity: 'error',
-            to: { couldNotResolve: true },
-        },
     ],
     options: {
-        doNotFollow: { path: 'node_modules' },
-        enhancedResolveOptions: {
-            conditionNames: ['import', 'require', 'node', 'default', 'types'],
-            exportsFields: ['exports'],
-            extensions: ['.ts', '.tsx', '.js', '.mjs', '.json'],
-        },
         exclude: { path: ['node_modules', '\\.next'] },
-        tsConfig: { fileName: 'tsconfig.json' },
-        tsPreCompilationDeps: true,
     },
 }
