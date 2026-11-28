@@ -13,7 +13,7 @@ export function FloatingActions({ whatsapp }: FloatingActionsProps) {
     const [showTop, setShowTop] = useState(false)
 
     const whatsappUrl = whatsapp
-        ? `https://wa.me/${whatsapp.replace(/\D/g, '')}`
+        ? `https://wa.me/${whatsapp.replaceAll(/\D/g, '')}`
         : null
 
     useEffect(() => {

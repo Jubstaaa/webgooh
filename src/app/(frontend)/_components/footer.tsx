@@ -63,7 +63,7 @@ export async function Footer() {
                     {settings.phonePrimary ? (
                         <a
                             className="text-muted hover:text-paper flex items-center gap-2 text-sm transition-colors"
-                            href={`tel:${settings.phonePrimary.replace(/\s/g, '')}`}>
+                            href={`tel:${settings.phonePrimary.replaceAll(/\s/g, '')}`}>
                             <Phone className="text-brand-bright size-4" />
                             {settings.phonePrimary}
                         </a>
