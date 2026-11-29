@@ -1,14 +1,15 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-void mock.module('../_actions/submit-contact', () => ({
-    submitContact: () => Promise.resolve({ status: 'idle' }),
-}))
-
-const { ContactForm } = await import('./contact-form')
+import { ContactForm } from './contact-form'
 
 describe('ContactForm', () => {
-    const html = renderToStaticMarkup(<ContactForm services={['Web']} />)
+    const html = renderToStaticMarkup(
+        <ContactForm
+            action={() => Promise.resolve({ status: 'idle' })}
+            services={['Web']}
+        />
+    )
 
     test.each([
         ['name', 'autocomplete="name"', 'maxLength="100"'],

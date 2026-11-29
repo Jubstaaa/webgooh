@@ -8,10 +8,12 @@ import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/button'
 import { cn } from '@/lib/utils'
 
-import { type ContactState, submitContact } from '../_actions/submit-contact'
+import type { ContactState } from '../_actions/submit-contact'
+
 import { FormField } from './form-field'
 
 interface ContactFormProps {
+    action: (prev: ContactState, formData: FormData) => Promise<ContactState>
     services: string[]
 }
 
@@ -57,8 +59,8 @@ const initialState: ContactState = { status: 'idle' }
 const inputClass =
     'w-full rounded-xl border border-line bg-surface/40 px-4 py-3 text-sm text-paper placeholder:text-faint transition-colors focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20'
 
-export function ContactForm({ services }: ContactFormProps) {
-    const [state, formAction] = useActionState(submitContact, initialState)
+export function ContactForm({ action, services }: ContactFormProps) {
+    const [state, formAction] = useActionState(action, initialState)
 
     const turnstileRef = useRef<TurnstileInstance>(null)
 
