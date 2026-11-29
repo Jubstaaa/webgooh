@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import { PageHero } from '@/components/page-hero'
 import { getServices, getSettings } from '@/lib/queries'
 
+import { submitContact } from '../_actions/submit-contact'
 import { ContactForm } from './contact-form'
 
 export async function Contact() {
@@ -78,6 +79,7 @@ export async function Contact() {
 
                 <div className="card-surface rounded-2xl p-6 sm:p-8">
                     <ContactForm
+                        action={submitContact}
                         services={services.map(service => service.title)}
                     />
                 </div>
