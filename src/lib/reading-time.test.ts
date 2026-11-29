@@ -50,4 +50,11 @@ describe('readingMinutes', () => {
     test('counts words across paragraphs at 150 wpm', () => {
         expect(readingMinutes(lexical(words(300), words(150)))).toBe(3)
     })
+
+    test('ignores punctuation and counts Turkish words with apostrophes once', () => {
+        const text = `${words(148)} Türkiye'nin - ... !`
+        expect(readingMinutes(lexical(text))).toBe(1)
+        expect(readingMinutes(lexical(`${words(224)} - ... ! ?`))).toBe(1)
+        expect(readingMinutes(lexical(`${words(225)} - ... ! ?`))).toBe(2)
+    })
 })
