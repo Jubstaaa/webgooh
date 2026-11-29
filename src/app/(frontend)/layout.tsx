@@ -6,12 +6,13 @@ import { Header } from '@/app/(frontend)/_components/header'
 import { LazyCustomCursor } from '@/app/(frontend)/_components/lazy-custom-cursor'
 import { ScrollProgress } from '@/app/(frontend)/_components/scroll-progress'
 import { fontVariables } from '@/app/fonts'
-import { getSettings } from '@/lib/queries'
+import { siteIndexable } from '@/lib/env'
 
 import './globals.css'
+import { getSettings } from '@/lib/queries'
 import { SITE_URL } from '@/lib/site.mjs'
 
-const INDEXABLE = process.env.SITE_INDEXABLE === 'true'
+const INDEXABLE = siteIndexable(process.env)
 
 export const metadata: Metadata = {
     alternates: {

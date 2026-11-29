@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { parseRuntimeEnv } from './env'
+import { parseRuntimeEnv, siteIndexable } from './env'
 
 const complete = {
     DATABASE_URI: 'file:/app/data/webgooh.db',
@@ -40,7 +40,11 @@ describe('parseRuntimeEnv', () => {
         const teamDomain = 'https://webgooh.cloudflareaccess.com'
 
         expect(
-            parseRuntimeEnv({ ...complete, CF_ACCESS_TEAM_DOMAIN: teamDomain })
+            parseRuntimeEnv({
+                ...complete,
+                CF_ACCESS_AUD: 'aud',
+                CF_ACCESS_TEAM_DOMAIN: teamDomain,
+            })
         ).toMatchObject({ CF_ACCESS_TEAM_DOMAIN: teamDomain })
         expect(parseRuntimeEnv(complete)).not.toHaveProperty(
             'CF_ACCESS_TEAM_DOMAIN'
@@ -60,5 +64,40 @@ describe('parseRuntimeEnv', () => {
         expect(() => parseRuntimeEnv({})).toThrow(
             /DATABASE_URI[\s\S]*PAYLOAD_SECRET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*TURNSTILE_SECRET_KEY/
         )
+    })
+})
+
+describe('Cloudflare Access settings', () => {
+    const team = 'https://team.cloudflareaccess.com'
+
+    test('accepts both or neither', () => {
+        expect(
+            parseRuntimeEnv({
+                ...complete,
+                CF_ACCESS_AUD: 'aud',
+                CF_ACCESS_TEAM_DOMAIN: team,
+            }).CF_ACCESS_AUD
+        ).toBe('aud')
+        expect(parseRuntimeEnv(complete).CF_ACCESS_AUD).toBeUndefined()
+    })
+
+    test('rejects a team domain without an audience', () => {
+        expect(() =>
+            parseRuntimeEnv({ ...complete, CF_ACCESS_TEAM_DOMAIN: team })
+        ).toThrow('CF_ACCESS_AUD')
+    })
+
+    test('rejects an audience without a team domain', () => {
+        expect(() =>
+            parseRuntimeEnv({ ...complete, CF_ACCESS_AUD: 'aud' })
+        ).toThrow('CF_ACCESS_AUD')
+    })
+})
+
+describe('siteIndexable', () => {
+    test('is true only for the exact string true', () => {
+        expect(siteIndexable({ SITE_INDEXABLE: 'true' })).toBe(true)
+        expect(siteIndexable({ SITE_INDEXABLE: '1' })).toBe(false)
+        expect(siteIndexable({})).toBe(false)
     })
 })
