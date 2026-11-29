@@ -2,10 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access'
 import { slugField } from '@/fields/slug'
-import {
-    revalidateCategoryAfterChange,
-    revalidateCategoryAfterDelete,
-} from '@/hooks/revalidate-category'
+
+import { categoryHooks } from './hooks/revalidate'
 
 export const Categories: CollectionConfig = {
     access: {
@@ -41,8 +39,8 @@ export const Categories: CollectionConfig = {
         },
     ],
     hooks: {
-        afterChange: [revalidateCategoryAfterChange],
-        afterDelete: [revalidateCategoryAfterDelete],
+        afterChange: [categoryHooks.afterChange],
+        afterDelete: [categoryHooks.afterDelete],
     },
     labels: {
         plural: 'Kategoriler',

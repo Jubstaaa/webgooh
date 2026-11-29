@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 
-import { useMediaQuery } from '@/lib/use-media-query'
+import { useMediaQuery } from '@/hooks/use-media-query'
 
 interface MagneticProps {
     children: React.ReactNode

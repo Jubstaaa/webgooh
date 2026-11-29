@@ -21,9 +21,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { LogoutButton as LogoutButton_68c6c5c648b9794861adf21c37c52584 } from '../../../components/payload/logout-button'
-import { Icon as Icon_abede1266a0d202441bb52ac6102d05c } from '../../../components/payload/icon'
-import { Logo as Logo_7c6ef851f3084cab2be74107c14f6ff2 } from '../../../components/payload/logo'
+import { LogoutButton as LogoutButton_b69d8efee05336a20193a089da8ce5b3 } from '../../../payload/components/logout-button'
+import { Icon as Icon_328b21e5e3e3eb6837a7bb3a2d3d3f1a } from '../../../payload/components/icon'
+import { Logo as Logo_0a6c7b7819529cfe91b232d038b5c7e3 } from '../../../payload/components/logo'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -52,9 +52,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/components/payload/logout-button#LogoutButton": LogoutButton_68c6c5c648b9794861adf21c37c52584,
-  "/components/payload/icon#Icon": Icon_abede1266a0d202441bb52ac6102d05c,
-  "/components/payload/logo#Logo": Logo_7c6ef851f3084cab2be74107c14f6ff2,
+  "/payload/components/logout-button#LogoutButton": LogoutButton_b69d8efee05336a20193a089da8ce5b3,
+  "/payload/components/icon#Icon": Icon_328b21e5e3e3eb6837a7bb3a2d3d3f1a,
+  "/payload/components/logo#Logo": Logo_0a6c7b7819529cfe91b232d038b5c7e3,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

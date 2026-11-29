@@ -3,10 +3,8 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
-import {
-    revalidateProjectAfterChange,
-    revalidateProjectAfterDelete,
-} from '@/hooks/revalidate-project'
+
+import { projectHooks } from './hooks/revalidate'
 
 export const Projects: CollectionConfig = {
     access: {
@@ -139,8 +137,8 @@ export const Projects: CollectionConfig = {
         seoField,
     ],
     hooks: {
-        afterChange: [revalidateProjectAfterChange],
-        afterDelete: [revalidateProjectAfterDelete],
+        afterChange: [projectHooks.afterChange],
+        afterDelete: [projectHooks.afterDelete],
     },
     labels: {
         plural: 'Referanslar',
