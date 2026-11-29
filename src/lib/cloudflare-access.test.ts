@@ -404,7 +404,7 @@ describe('cloudflare access assertion logging', () => {
     ])('summarises a registration failure: %p', async (failure, summary) => {
         const strategy = createCloudflareAccessStrategy(config)
         const payload = {
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the test feeds a non-Error rejection on purpose
             create: () => Promise.reject(failure),
             find: () => Promise.resolve({ docs: [] }),
         } as unknown as Payload
