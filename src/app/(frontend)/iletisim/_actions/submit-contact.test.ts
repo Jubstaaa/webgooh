@@ -134,6 +134,17 @@ describe('submitContact', () => {
         expect(create).not.toHaveBeenCalled()
     })
 
+    test('tells the visitor to retry when Turnstile is unavailable', async () => {
+        siteverify.mockImplementationOnce(() =>
+            Promise.resolve(Response.json({ success: true }, { status: 503 }))
+        )
+
+        const state = await submit(valid)
+
+        expect(state.message).toBe('Bir hata oluştu. Lütfen tekrar deneyin.')
+        expect(create).not.toHaveBeenCalled()
+    })
+
     test('returns field errors for invalid input', async () => {
         const state = await submit({
             ...valid,

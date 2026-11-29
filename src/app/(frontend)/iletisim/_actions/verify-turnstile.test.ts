@@ -34,7 +34,7 @@ describe('verifyTurnstile', () => {
             token: 'token',
         })
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('unavailable')
         expect(fetcher).not.toHaveBeenCalled()
     })
 
@@ -45,7 +45,7 @@ describe('verifyTurnstile', () => {
             token: 'token',
         })
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('rejected')
     })
 
     test('fails when siteverify cannot be reached', async () => {
@@ -55,7 +55,28 @@ describe('verifyTurnstile', () => {
             token: 'token',
         })
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('unavailable')
+    })
+
+    test('aborts a siteverify call that hangs', async () => {
+        const fetcher = mock(
+            (_url: string, init: RequestInit) =>
+                new Promise<Response>((_resolve, reject) => {
+                    if (init.signal?.aborted) reject(new Error('aborted'))
+                })
+        )
+        const spy = spyOn(AbortSignal, 'timeout').mockImplementation(() =>
+            AbortSignal.abort()
+        )
+
+        const ok = await verifyTurnstile({
+            fetcher,
+            secret: 'secret',
+            token: 'token',
+        })
+
+        expect(spy).toHaveBeenCalledWith(3000)
+        expect(ok).toBe('unavailable')
     })
 
     test('passes the token, secret and client IP to siteverify', async () => {
@@ -68,7 +89,7 @@ describe('verifyTurnstile', () => {
             token: 'token',
         })
 
-        expect(ok).toBe(true)
+        expect(ok).toBe('ok')
         const body = fetcher.mock.calls[0]?.[1].body as URLSearchParams
         expect(body.get('remoteip')).toBe('203.0.113.7')
         expect(body.get('secret')).toBe('secret')
@@ -100,7 +121,7 @@ describe('verifyTurnstile logging', () => {
                 siteverify({ 'error-codes': [code], 'success': false })
             )
 
-            expect(ok).toBe(false)
+            expect(ok).toBe('rejected')
             expect(consoleError).not.toHaveBeenCalled()
         }
     )
@@ -114,7 +135,7 @@ describe('verifyTurnstile logging', () => {
             siteverify({ 'error-codes': [code], 'success': false })
         )
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('unavailable')
         expect(consoleError).toHaveBeenCalledWith(
             'Turnstile siteverify rejected',
             200,
@@ -125,7 +146,7 @@ describe('verifyTurnstile logging', () => {
     test('logs and fails on a non-2xx response', async () => {
         const ok = await verify(siteverify({ success: true }, { status: 503 }))
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('unavailable')
         expect(consoleError).toHaveBeenCalledWith(
             'Turnstile siteverify rejected',
             503,
@@ -136,7 +157,7 @@ describe('verifyTurnstile logging', () => {
     test('logs and fails on a body it cannot read', async () => {
         const ok = await verify(siteverify({ unexpected: true }))
 
-        expect(ok).toBe(false)
+        expect(ok).toBe('unavailable')
         expect(consoleError).toHaveBeenCalledWith(
             'Turnstile siteverify rejected',
             200,

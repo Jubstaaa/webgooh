@@ -33,15 +33,18 @@ export async function submitContact(
         )
     )
 
-    const verified = await verifyTurnstile({
+    const verdict = await verifyTurnstile({
         ip: clientIp(await headers()),
         secret: process.env.TURNSTILE_SECRET_KEY,
         token: formText(formData, 'cf-turnstile-response'),
     })
-    if (!verified) {
+    if (verdict !== 'ok') {
         return {
             attempt,
-            message: 'Güvenlik doğrulaması başarısız. Lütfen tekrar deneyin.',
+            message:
+                verdict === 'rejected'
+                    ? 'Güvenlik doğrulaması başarısız. Lütfen tekrar deneyin.'
+                    : 'Bir hata oluştu. Lütfen tekrar deneyin.',
             status: 'error',
             values,
         }
