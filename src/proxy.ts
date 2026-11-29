@@ -28,7 +28,7 @@ function decodes(value: string) {
 }
 
 function repairEscapes(pathname: string) {
-    return pathname.replaceAll(/(?:%[0-9A-Fa-f]{2})+/g, run => {
+    return pathname.replaceAll(/(?:%[0-9a-f]{2})+/gi, run => {
         try {
             decodeURIComponent(run)
 
