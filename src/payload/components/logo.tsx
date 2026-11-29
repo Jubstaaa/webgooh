@@ -1,12 +1,13 @@
-import { CDN_BASE } from '@/lib/site.mjs'
+import Image from 'next/image'
 
 export function Logo() {
     return (
-        // eslint-disable-next-line @next/next/no-img-element -- Payload admin chrome renders outside the Next image pipeline and loads a static CDN asset
-        <img
+        <Image
             alt="Webgooh"
-            src={`${CDN_BASE}/static/webgooh-logo.webp`}
+            height={310}
+            src="/webgooh-logo.webp"
             style={{ height: 'auto', maxWidth: '220px', width: '100%' }}
+            width={2164}
         />
     )
 }
