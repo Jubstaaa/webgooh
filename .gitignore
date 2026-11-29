@@ -31,3 +31,6 @@ next-env.d.ts
 # Bun
 .bun
 
+
+.mcp.json
+.claude
