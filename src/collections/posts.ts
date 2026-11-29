@@ -2,10 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access'
 import { slugField } from '@/fields/slug'
-import {
-    revalidatePostAfterChange,
-    revalidatePostAfterDelete,
-} from '@/hooks/revalidate-post'
+
+import { postHooks } from './hooks/revalidate'
 
 export const Posts: CollectionConfig = {
     access: {
@@ -72,8 +70,8 @@ export const Posts: CollectionConfig = {
         },
     ],
     hooks: {
-        afterChange: [revalidatePostAfterChange],
-        afterDelete: [revalidatePostAfterDelete],
+        afterChange: [postHooks.afterChange],
+        afterDelete: [postHooks.afterDelete],
     },
     labels: {
         plural: 'Yazılar',

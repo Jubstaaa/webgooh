@@ -30,11 +30,11 @@ export default buildConfig({
         avatar: 'default',
         components: {
             graphics: {
-                Icon: '/components/payload/icon#Icon',
-                Logo: '/components/payload/logo#Logo',
+                Icon: '/payload/components/icon#Icon',
+                Logo: '/payload/components/logo#Logo',
             },
             logout: {
-                Button: '/components/payload/logout-button#LogoutButton',
+                Button: '/payload/components/logout-button#LogoutButton',
             },
         },
         importMap: {

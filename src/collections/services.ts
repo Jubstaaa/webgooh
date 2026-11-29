@@ -3,10 +3,8 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
-import {
-    revalidateServiceAfterChange,
-    revalidateServiceAfterDelete,
-} from '@/hooks/revalidate-service'
+
+import { serviceHooks } from './hooks/revalidate'
 
 export const Services: CollectionConfig = {
     access: {
@@ -101,8 +99,8 @@ export const Services: CollectionConfig = {
         seoField,
     ],
     hooks: {
-        afterChange: [revalidateServiceAfterChange],
-        afterDelete: [revalidateServiceAfterDelete],
+        afterChange: [serviceHooks.afterChange],
+        afterDelete: [serviceHooks.afterDelete],
     },
     labels: {
         plural: 'Hizmetler',

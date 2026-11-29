@@ -62,7 +62,10 @@ src/
                              # hizmetlerimiz/, iletisim/, referanslar/)
   app/(payload)/             # Payload admin + REST (generated)
   components/                # UI used by more than one route
-  collections/ globals/ fields/ hooks/   # Payload config, per Payload's layout
+  collections/ globals/ fields/          # Payload config, per Payload's layout
+    collections/hooks/       # revalidation hooks (Payload collection hooks)
+  payload/components/        # admin panel components (icon, logo, logout)
+  hooks/                     # React hooks
   lib/                       # queries, cache tags, media, seo, site constants
   access.ts                  # Payload access helpers
 ```
@@ -82,7 +85,7 @@ is prerendered at build time:
 
 Data access is tagged via `unstable_cache` (`src/lib/queries.ts`), and Payload
 `afterChange` / `afterDelete` hooks invalidate only the affected tags
-(`src/hooks/*`, `src/lib/cache-tags.ts`), so editing content in the panel
+(`src/collections/hooks/revalidate.ts`, `src/lib/cache-tags.ts`), so editing content in the panel
 refreshes just the impacted pages. The data cache and ISR pages live in the
 container and start empty on every release; only the image optimizer's cache is
 persisted on the host.

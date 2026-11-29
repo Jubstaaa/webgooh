@@ -6,19 +6,19 @@ export interface RevalidationTargets {
     tags: string[]
 }
 
-export function safeRevalidatePath(path: string) {
-    try {
-        revalidatePath(path)
-    } catch (error) {
-        console.error(`Revalidating path "${path}" failed`, error)
-    }
-}
-
 export function safeRevalidateTag(tag: string, { expireNow = false } = {}) {
     try {
         revalidateTag(tag, expireNow ? { expire: 0 } : 'max')
     } catch (error) {
         console.error(`Revalidating tag "${tag}" failed`, error)
+    }
+}
+
+function safeRevalidatePath(path: string) {
+    try {
+        revalidatePath(path)
+    } catch (error) {
+        console.error(`Revalidating path "${path}" failed`, error)
     }
 }
 

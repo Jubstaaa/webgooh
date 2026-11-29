@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '@/access'
-import { revalidateGlobal } from '@/hooks/revalidate-simple'
+import { revalidateGlobal } from '@/collections/hooks/revalidate'
 import { cacheTags } from '@/lib/cache-tags'
 
 export const SiteSettings: GlobalConfig = {
