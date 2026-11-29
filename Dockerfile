@@ -4,6 +4,7 @@
 # Bun matches packageManager in package.json, Node matches CI's setup-node.
 
 # ─── deps ────────────────────────────────────────────────────────────────
+# hadolint ignore=DL3057
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS deps
 RUN apk add --no-cache libc6-compat python3 make g++
 WORKDIR /app
@@ -11,6 +12,7 @@ COPY package.json bun.lock* ./
 RUN bun install --frozen-lockfile
 
 # ─── builder ─────────────────────────────────────────────────────────────
+# hadolint ignore=DL3057
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS builder
 RUN apk add --no-cache libc6-compat python3 make g++
 WORKDIR /app
@@ -25,7 +27,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Explicit so payload.config's production branch (Spaces-backed media URLs) is
 # what the SSG prerender bakes into the HTML.
 ENV NODE_ENV=production
-ENV PAYLOAD_SECRET=build-time-placeholder
 # The build never sees the live database (it holds leads). It prerenders only
 # what needs no content, against an empty database migrated here: CMS routes
 # render on request (README: Rendering & revalidation). The migration runs
@@ -36,7 +37,8 @@ ENV PAYLOAD_SECRET=build-time-placeholder
 # Bun. The database file stays in this stage, which the runner never copies.
 ENV DATABASE_URI=file:/tmp/build.db
 COPY --from=node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 /usr/local/bin/node /opt/node/bin/node
-RUN /opt/node/bin/node node_modules/payload/bin.js migrate \
+RUN export PAYLOAD_SECRET=build-time-placeholder \
+    && /opt/node/bin/node node_modules/payload/bin.js migrate \
     && bun run build
 
 # ─── runner ──────────────────────────────────────────────────────────────
@@ -81,5 +83,8 @@ RUN mkdir -p /app/data /app/.next/cache/images \
 
 USER nextjs
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --start-interval=2s --retries=3 \
+    CMD ["sh", "-c", "wget -q -O /dev/null -T 3 \"http://$HOSTNAME:3000/api/health\""]
 
 CMD ["node", "server.js"]
