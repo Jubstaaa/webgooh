@@ -58,9 +58,8 @@ RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs
 
-# No public/ to copy: every static asset lives in the Spaces bucket, and the
-# favicon/robots/sitemap come from Next's src/app file conventions.
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 # Next creates .next/cache itself at runtime, but only if it is allowed to: the

@@ -45,7 +45,7 @@ export default buildConfig({
                 {
                     rel: 'icon',
                     type: 'image/png',
-                    url: `${CDN_BASE}/static/webgooh-mark.png`,
+                    url: '/webgooh-mark.png',
                 },
             ],
             titleSuffix: '— Webgooh Panel',
