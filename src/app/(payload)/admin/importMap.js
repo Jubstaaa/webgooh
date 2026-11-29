@@ -21,9 +21,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { LogoutButton as LogoutButton_b69d8efee05336a20193a089da8ce5b3 } from '../../../payload/components/logout-button'
-import { Icon as Icon_328b21e5e3e3eb6837a7bb3a2d3d3f1a } from '../../../payload/components/icon'
-import { Logo as Logo_0a6c7b7819529cfe91b232d038b5c7e3 } from '../../../payload/components/logo'
+import { LogoutButton as LogoutButton_c969ed900988fc8e433fa56a00b006e4 } from '@/payload/components/logout-button'
+import { Icon as Icon_3527638e2da630641e82dbb3666b73ef } from '@/payload/components/icon'
+import { Logo as Logo_73c8b1b47ab18015d1d46e312e7d06d3 } from '@/payload/components/logo'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -52,9 +52,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/payload/components/logout-button#LogoutButton": LogoutButton_b69d8efee05336a20193a089da8ce5b3,
-  "/payload/components/icon#Icon": Icon_328b21e5e3e3eb6837a7bb3a2d3d3f1a,
-  "/payload/components/logo#Logo": Logo_0a6c7b7819529cfe91b232d038b5c7e3,
+  "@/payload/components/logout-button#LogoutButton": LogoutButton_c969ed900988fc8e433fa56a00b006e4,
+  "@/payload/components/icon#Icon": Icon_3527638e2da630641e82dbb3666b73ef,
+  "@/payload/components/logo#Logo": Logo_73c8b1b47ab18015d1d46e312e7d06d3,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }
