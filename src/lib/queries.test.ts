@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 
+void mock.module('server-only', () => ({}))
+
 void mock.module('next/cache', () => ({
     revalidatePath: () => {},
     revalidateTag: () => {},
