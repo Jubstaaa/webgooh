@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next'
 
+import { siteIndexable } from '@/lib/env'
 import { SITE_URL } from '@/lib/site.mjs'
 
-const INDEXABLE = process.env.SITE_INDEXABLE === 'true'
+const INDEXABLE = siteIndexable(process.env)
 
 export default function robots(): MetadataRoute.Robots {
     if (!INDEXABLE) {

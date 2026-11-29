@@ -2,15 +2,25 @@ import { z } from 'zod'
 
 const required = z.string().trim().min(1)
 
-const runtimeEnv = z.object({
-    CF_ACCESS_TEAM_DOMAIN: z.url().optional(),
-    DATABASE_URI: required,
-    PAYLOAD_SECRET: required,
-    S3_ACCESS_KEY_ID: required,
-    S3_SECRET_ACCESS_KEY: required,
+const runtimeEnv = z
+    .object({
+        CF_ACCESS_AUD: required.optional(),
+        CF_ACCESS_TEAM_DOMAIN: z.url().optional(),
+        DATABASE_URI: required,
+        PAYLOAD_SECRET: required,
+        S3_ACCESS_KEY_ID: required,
+        S3_SECRET_ACCESS_KEY: required,
 
-    TURNSTILE_SECRET_KEY: required,
-})
+        TURNSTILE_SECRET_KEY: required,
+    })
+    .refine(
+        env =>
+            Boolean(env.CF_ACCESS_AUD) === Boolean(env.CF_ACCESS_TEAM_DOMAIN),
+        {
+            error: 'CF_ACCESS_AUD and CF_ACCESS_TEAM_DOMAIN must be set together',
+            path: ['CF_ACCESS_AUD'],
+        }
+    )
 
 export function parseRuntimeEnv(env: Record<string, string | undefined>) {
     const result = runtimeEnv.safeParse(env)
@@ -21,4 +31,8 @@ export function parseRuntimeEnv(env: Record<string, string | undefined>) {
     }
 
     return result.data
+}
+
+export function siteIndexable(env: Record<string, string | undefined>) {
+    return env.SITE_INDEXABLE === 'true'
 }
