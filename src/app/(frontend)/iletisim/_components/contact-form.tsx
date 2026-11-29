@@ -1,19 +1,56 @@
 'use client'
 
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { CheckCircle2, Send } from 'lucide-react'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { useFormStatus } from 'react-dom'
 
 import { Button } from '@/components/button'
 import { cn } from '@/lib/utils'
 
+import { type ContactState, submitContact } from '../_actions/submit-contact'
 import { FormField } from './form-field'
-import { type ContactState, submitContact } from './submit-contact'
-import { resetTurnstile, Turnstile } from './turnstile'
 
 interface ContactFormProps {
     services: string[]
 }
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
+
+const TEXT_FIELDS = [
+    {
+        autoComplete: 'name',
+        label: 'Ad Soyad *',
+        maxLength: 100,
+        name: 'name',
+        placeholder: 'Adınız',
+        required: true,
+    },
+    {
+        autoComplete: 'email',
+        label: 'E-posta *',
+        maxLength: 254,
+        name: 'email',
+        placeholder: 'ornek@email.com',
+        required: true,
+        type: 'email',
+    },
+    {
+        autoComplete: 'tel',
+        label: 'Telefon',
+        maxLength: 30,
+        name: 'phone',
+        placeholder: '+90 5xx xxx xx xx',
+        type: 'tel',
+    },
+    {
+        autoComplete: 'organization',
+        label: 'Şirket',
+        maxLength: 150,
+        name: 'company',
+        placeholder: 'Şirketiniz',
+    },
+] as const
 
 const initialState: ContactState = { status: 'idle' }
 
@@ -23,8 +60,10 @@ const inputClass =
 export function ContactForm({ services }: ContactFormProps) {
     const [state, formAction] = useActionState(submitContact, initialState)
 
+    const turnstileRef = useRef<TurnstileInstance>(null)
+
     useEffect(() => {
-        if (state.status === 'error') resetTurnstile()
+        if (state.status === 'error') turnstileRef.current?.reset()
     }, [state])
 
     if (state.status === 'success') {
@@ -46,65 +85,23 @@ export function ContactForm({ services }: ContactFormProps) {
     return (
         <form action={formAction} className="flex flex-col gap-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
-                <FormField error={errors.name} id="name" label="Ad Soyad *">
-                    {control => (
-                        <input
-                            {...control}
-                            autoComplete="name"
-                            className={inputClass}
-                            defaultValue={state.values?.name ?? ''}
-                            maxLength={100}
-                            name="name"
-                            placeholder="Adınız"
-                            required
-                        />
-                    )}
-                </FormField>
-
-                <FormField error={errors.email} id="email" label="E-posta *">
-                    {control => (
-                        <input
-                            {...control}
-                            autoComplete="email"
-                            className={inputClass}
-                            defaultValue={state.values?.email ?? ''}
-                            maxLength={254}
-                            name="email"
-                            placeholder="ornek@email.com"
-                            required
-                            type="email"
-                        />
-                    )}
-                </FormField>
-
-                <FormField error={errors.phone} id="phone" label="Telefon">
-                    {control => (
-                        <input
-                            {...control}
-                            autoComplete="tel"
-                            className={inputClass}
-                            defaultValue={state.values?.phone ?? ''}
-                            maxLength={30}
-                            name="phone"
-                            placeholder="+90 5xx xxx xx xx"
-                            type="tel"
-                        />
-                    )}
-                </FormField>
-
-                <FormField error={errors.company} id="company" label="Şirket">
-                    {control => (
-                        <input
-                            {...control}
-                            autoComplete="organization"
-                            className={inputClass}
-                            defaultValue={state.values?.company ?? ''}
-                            maxLength={150}
-                            name="company"
-                            placeholder="Şirketiniz"
-                        />
-                    )}
-                </FormField>
+                {TEXT_FIELDS.map(({ label, name, ...attributes }) => (
+                    <FormField
+                        error={errors[name]}
+                        id={name}
+                        key={name}
+                        label={label}>
+                        {control => (
+                            <input
+                                {...control}
+                                {...attributes}
+                                className={inputClass}
+                                defaultValue={state.values?.[name] ?? ''}
+                                name={name}
+                            />
+                        )}
+                    </FormField>
+                ))}
             </div>
 
             <FormField
@@ -152,7 +149,11 @@ export function ContactForm({ services }: ContactFormProps) {
                 />
             </div>
 
-            <Turnstile />
+            <Turnstile
+                options={{ theme: 'dark' }}
+                ref={turnstileRef}
+                siteKey={TURNSTILE_SITE_KEY}
+            />
 
             <div aria-live="assertive" role="alert">
                 {state.status === 'error' ? (

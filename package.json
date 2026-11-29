@@ -34,6 +34,7 @@
         "depcruise": "depcruise --config .dependency-cruiser.ts src scripts"
     },
     "dependencies": {
+        "@marsidev/react-turnstile": "^1.6.3",
         "@payloadcms/db-sqlite": "3.94.0",
         "@payloadcms/next": "3.94.0",
         "@payloadcms/richtext-lexical": "3.94.0",
