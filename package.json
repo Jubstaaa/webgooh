@@ -31,7 +31,7 @@
         "knip": "knip",
         "typecheck": "tsc --noEmit",
         "jscpd": "jscpd --fail-on-empty",
-        "depcruise": "depcruise src scripts"
+        "depcruise": "depcruise --config .dependency-cruiser.ts src scripts"
     },
     "dependencies": {
         "@payloadcms/db-sqlite": "3.94.0",
@@ -60,7 +60,7 @@
     },
     "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
-        "@jubstaa/config": "^3.3.0",
+        "@jubstaa/config": "^3.5.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@tailwindcss/typography": "^0.5.16",
         "@types/bun": "^1.4.4",
