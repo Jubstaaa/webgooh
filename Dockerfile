@@ -43,7 +43,10 @@ RUN export PAYLOAD_SECRET=build-time-placeholder \
 
 # ─── runner ──────────────────────────────────────────────────────────────
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
-RUN apk add --no-cache libc6-compat
+# The openssl upgrade is interim: alpine 3.24.4 in the base image still ships
+# 3.5.9-r0 (CVE-2026-124709); drop it once a base digest carries the fix.
+RUN apk add --no-cache libc6-compat \
+    && apk upgrade --no-cache libssl3 libcrypto3
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
