@@ -73,7 +73,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # that cost acwistanbul.com a day of CMS edits on 2026-07-26, and this image had
 # the same gap.
 #
-# Load bearing: docker-compose.yml mounts only cache/images, so this is what
+# Load bearing: the production compose file (webgooh-stacks apps/webgooh) mounts only cache/images, so this is what
 # makes /app/.next/cache writable for the data cache and ISR pages. Next's
 # with-docker example does the same and calls it "set the correct permission
 # for prerender cache".
