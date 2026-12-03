@@ -132,9 +132,12 @@ CI runs `bun run audit` (`bun audit --audit-level=high`) and fails on any high o
 
 ### Docker
 
+The production compose file lives in [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/webgooh), which installs it on the droplet. To run the image locally with it:
+
 ```bash
-docker build --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=... .
-docker compose up -d
+docker build --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=... -t ghcr.io/jubstaaa/webgooh:local .
+curl -fsSLO https://raw.githubusercontent.com/Jubstaaa/webgooh-stacks/main/apps/webgooh/docker-compose.yml
+IMAGE_TAG=local docker compose up -d
 ```
 
 The build migrates an empty database inside the builder stage and runs
@@ -150,18 +153,19 @@ context. At start the server applies pending migrations to the real database.
 - The compose file's host paths default to the droplet's; locally (Docker
   Desktop does not share `/opt`) set `DATA_DIR` and `IMAGE_CACHE_DIR`.
 - Pass `NEXT_PUBLIC_TURNSTILE_SITE_KEY` as a build arg and the remaining secrets as
-  runtime environment variables (see `docker-compose.yml`).
+  runtime environment variables (see the compose file).
 
 ### CI and deploy
 
 - Pull requests: `check` (format, lint, type-check, tests, migrations, generated
   Payload files, audit, actionlint) and `image` (builds the image, scans it with
-  Trivy, boots it with `docker-compose.yml` on an empty database and runs
+  Trivy, boots it with the production compose file on an empty database and runs
   `scripts/smoke.ts` against it). Both are required, and branches must be up to
   date with `main` before merging.
 - Push to `main`: `image` again, then the exact image that passed the smoke test
   is pushed as `:<commit sha>` and deployed with `Jubstaaa/deploy-actions`. The
-  deploy snapshots `webgooh.db` (SQLite online backup, integrity-checked, kept
+  droplet's deploy key can only run `deploy-app webgooh`, which releases the tag
+  with the compose file and settings webgooh-stacks installed. It snapshots `webgooh.db` (SQLite online backup, integrity-checked, kept
   in `/opt/webgooh/snapshots`, newest 5) before the new tag starts. If the new
   tag never turns healthy, it is rolled back to the previous tag **and** the
   snapshot is restored first, so the old code never runs on a schema it does not
@@ -172,10 +176,8 @@ context. At start the server applies pending migrations to the real database.
   starts `<sha>` on the newest snapshot taken while `<sha>` was running and
   discards every write made since (the replaced database is kept as
   `webgooh.db.failed-<UTC>`).
-- Rollback targets must contain `/api/health`: the deploy uploads this
-  repository's `docker-compose.yml`, whose healthcheck probes it, so an image
-  built before it existed never turns healthy. To go back that far, deploy that
-  release's `docker-compose.yml` by hand.
+- Rollback targets must contain `/api/health`: the installed compose file's
+  healthcheck probes it, so an image built before it existed never turns healthy.
 
 ## License
 
