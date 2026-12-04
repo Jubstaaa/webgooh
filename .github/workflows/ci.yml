@@ -23,7 +23,6 @@ env:
 
 jobs:
     gate:
-        if: github.event_name != 'push'
         uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@6e1ce4a220bb28b25151ac256bebb71d5494b804 # v3.0.4
         with:
             build: false
@@ -31,7 +30,6 @@ jobs:
             gitleaks: true
 
     payload:
-        if: github.event_name != 'push'
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -55,20 +53,9 @@ jobs:
                   bun run generate:importmap
                   git diff --exit-code -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
 
-    check:
-        needs: [gate, payload]
-        if: ${{ !cancelled() && github.event_name != 'push' }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - env:
-                  GATE_RESULT: ${{ needs.gate.result }}
-                  PAYLOAD_RESULT: ${{ needs.payload.result }}
-              run: test "$GATE_RESULT" = success && test "$PAYLOAD_RESULT" = success
-
     image:
-        needs: check
-        if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
+        needs: [gate, payload]
+        if: github.event_name != 'schedule'
         runs-on: ubuntu-latest
         timeout-minutes: 30
         permissions:
@@ -141,3 +128,14 @@ jobs:
             - name: Push the SHA tag
               if: github.ref == 'refs/heads/main'
               run: docker push "$IMAGE:$GITHUB_SHA"
+
+    check:
+        if: always()
+        needs: [gate, payload, image]
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+              with:
+                  allowed-skips: ${{ github.event_name == 'schedule' && 'image' || '' }}
+                  jobs: ${{ toJSON(needs) }}
