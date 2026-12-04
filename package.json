@@ -82,6 +82,7 @@
         "unrs-resolver"
     ],
     "overrides": {
+        "dompurify": "^3.5.1",
         "happy-dom": "^21.0.4"
     }
 }

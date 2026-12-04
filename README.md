@@ -128,6 +128,8 @@ CI runs `bun run audit` (`bun audit --audit-level=high`) and fails on any high o
 
 `package.json` overrides `happy-dom` to `^21.0.4`: Payload 3.x pins `@lexical/headless` 0.50, which asks for `happy-dom` 20 (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8). Lexical 0.53 already uses `happy-dom` 21, and the site never runs Lexical's server-side HTML conversion, so the newer version is a drop-in. Drop the override once Payload ships `@lexical/headless` ≥ 0.53.
 
+It also overrides `dompurify` to `^3.5.1`: the admin's code editor (`monaco-editor` 0.58, through `@payloadcms/ui`) pins DOMPurify 3.4.17 exactly, which has GHSA-hrxw (`SAFE_FOR_TEMPLATES` bypass). 3.5 is a minor release with the same API. Drop it once `monaco-editor` depends on DOMPurify ≥ 3.5.
+
 ## Deployment
 
 ### Docker
@@ -157,13 +159,16 @@ context. At start the server applies pending migrations to the real database.
 
 ### CI and deploy
 
-- Pull requests: `check` (format, lint, type-check, tests, migrations, generated
-  Payload files, audit, actionlint) and `image` (builds the image, scans it with
-  Trivy, boots it with the production compose file on an empty database and runs
-  `scripts/smoke.ts` against it). Both are required, and branches must be up to
-  date with `main` before merging.
-- Push to `main`: `image` again, then the exact image that passed the smoke test
-  is pushed as `:<commit sha>` and deployed with `Jubstaaa/deploy-actions`. The
+- Pull requests and pushes to `main` run the same jobs: the quality gate (format,
+  lint, type-check, tests, audit, actionlint, gitleaks), `payload` (migrations,
+  generated Payload files) and, after both, `image` (builds the image, scans it
+  with Trivy, boots it with the production compose file on an empty database and
+  runs `scripts/smoke.ts` against it). The required `check` passes only when every
+  one of them succeeded (`re-actors/alls-green`), so a slow `image` can no longer
+  be skipped by auto-merge, and main is gated again on the merged tree, which no
+  pull request ran.
+- Push to `main`: the exact image that passed the smoke test is pushed as
+  `:<commit sha>` and deployed with `Jubstaaa/deploy-actions`. The
   droplet's deploy key can only run `deploy-app webgooh`, which releases the tag
   with the compose file and settings webgooh-stacks installed. It snapshots `webgooh.db` (SQLite online backup, integrity-checked, kept
   in `/opt/webgooh/snapshots`, newest 5) before the new tag starts. If the new
