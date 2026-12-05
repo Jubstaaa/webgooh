@@ -31,7 +31,8 @@
         "knip": "knip",
         "typecheck": "tsc --noEmit",
         "jscpd": "jscpd --fail-on-empty",
-        "depcruise": "depcruise --config .dependency-cruiser.ts src scripts"
+        "depcruise": "depcruise --config .dependency-cruiser.ts src scripts",
+        "lighthouse:production": "lhci autorun --config=lighthouserc.production.json"
     },
     "dependencies": {
         "@marsidev/react-turnstile": "^1.6.3",
@@ -61,6 +62,7 @@
     "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
         "@jubstaa/config": "^3.11.0",
+        "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@tailwindcss/typography": "^0.5.16",
         "@types/bun": "^1.4.4",

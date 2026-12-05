@@ -1,0 +1,18 @@
+name: Lighthouse
+
+on:
+    schedule:
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    production:
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
+        with:
+            node-version-file: .node-version
+            config: lighthouserc.production.json
+            script: lighthouse:production
+            build-script: ''
