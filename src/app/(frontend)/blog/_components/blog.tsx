@@ -38,7 +38,7 @@ export async function Blog({ categorySlug }: BlogProps) {
                         {posts.map((post, index) => (
                             <Reveal key={post.id}>
                                 <PostCard
-                                    eager={index < 3}
+                                    eager={index === 0}
                                     headingLevel="h2"
                                     post={post}
                                 />

@@ -8,12 +8,14 @@ const inter = Inter({
 
 const spaceGrotesk = Space_Grotesk({
     display: 'swap',
+    preload: false,
     subsets: ['latin', 'latin-ext'],
     variable: '--font-space-grotesk',
 })
 
 const jetbrainsMono = JetBrains_Mono({
     display: 'swap',
+    preload: false,
     subsets: ['latin', 'latin-ext'],
     variable: '--font-jetbrains',
 })
