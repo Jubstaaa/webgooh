@@ -183,6 +183,14 @@ context. At start the server applies pending migrations to the real database.
   `webgooh.db.failed-<UTC>`).
 - Rollback targets must contain `/api/health`: the installed compose file's
   healthcheck probes it, so an image built before it existed never turns healthy.
+- Lighthouse (`.github/workflows/lighthouse.yml`): every Monday 06:00 UTC and on
+  manual dispatch, Lighthouse CI audits the deployed site at `webgooh.tech` (home,
+  services, references, blog, contact) with `lighthouserc.production.json`
+  (`bun run lighthouse:production`). The pages come from the Payload database,
+  which a pull request starts empty, so the deployed site is audited instead.
+  Below 0.9 for performance, 0.95 for accessibility and best practices, or 1 for
+  SEO fails the run. The site sends `noindex` until launch, so `is-crawlable` is
+  skipped and every other SEO audit still counts.
 
 ## License
 
