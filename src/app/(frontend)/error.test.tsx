@@ -1,7 +1,12 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import ErrorPage from './error'
+void mock.module('@sentry/nextjs', () => ({
+    captureException: mock(),
+    init: mock(),
+}))
+
+const { default: ErrorPage } = await import('./error')
 
 describe('ErrorPage', () => {
     test('offers a retry and a way home in Turkish', () => {

@@ -39,4 +39,15 @@ describe('next.config headers', () => {
             '/:path*',
         ])
     })
+
+    test('lets the browser report errors to the GlitchTip ingest path', async () => {
+        const csp = (await headerRules())
+            .flatMap(rule => rule.headers)
+            .find(header => header.key === 'Content-Security-Policy')?.value
+        const connectSrc = csp
+            ?.split('; ')
+            .find(directive => directive.startsWith('connect-src'))
+
+        expect(connectSrc).toContain('https://errors.webgooh.tech/api/')
+    })
 })

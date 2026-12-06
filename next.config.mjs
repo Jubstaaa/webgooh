@@ -10,6 +10,8 @@ const TURNSTILE_HOST = 'https://challenges.cloudflare.com'
 const CF_INSIGHTS_SCRIPT = 'https://static.cloudflareinsights.com'
 const CF_INSIGHTS_REPORT = 'https://cloudflareinsights.com'
 
+const GLITCHTIP_INGEST = 'https://errors.webgooh.tech/api/'
+
 const contentSecurityPolicy = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' ${TURNSTILE_HOST} ${CF_INSIGHTS_SCRIPT}${isDev ? " 'unsafe-eval'" : ''}`,
@@ -19,7 +21,7 @@ const contentSecurityPolicy = [
 
     "worker-src 'self' blob:",
     `media-src 'self' blob: ${CDN_BASE}`,
-    `connect-src 'self' ${TURNSTILE_HOST} ${CF_INSIGHTS_REPORT}${isDev ? ' ws:' : ''}`,
+    `connect-src 'self' ${TURNSTILE_HOST} ${CF_INSIGHTS_REPORT} ${GLITCHTIP_INGEST}${isDev ? ' ws:' : ''}`,
     `frame-src ${TURNSTILE_HOST}`,
 
     "frame-ancestors 'self'",

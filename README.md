@@ -93,6 +93,26 @@ persisted on the host.
 There is no external revalidation endpoint: invalidation happens in-process from
 the Payload hooks.
 
+## Error reporting
+
+Errors go to the self-hosted GlitchTip at `errors.webgooh.tech` (project
+`webgooh`) through the official `@sentry/nextjs` SDK, with the shared privacy
+options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip).
+Both DSNs are optional: unset, nothing initialises and nothing is sent.
+
+- **Server:** `src/instrumentation.ts` initialises the SDK from `GLITCHTIP_DSN`
+  (Infisical, rendered into `/opt/webgooh/.env`) and exports `onRequestError`
+  for Server Components, route handlers and the proxy. Payload API errors with
+  status 500 or above are reported by the `afterError` hook in
+  `src/payload.config.ts`, because Payload answers them itself.
+- **Browser:** `src/instrumentation-client.ts` initialises it from
+  `NEXT_PUBLIC_GLITCHTIP_DSN`, the repository variable `ci.yml` passes to the
+  image build. The error boundaries report render errors that the server did
+  not already report.
+- **What is sent:** errors only, without request details, user, IP, local
+  variables or breadcrumbs. `release` is the commit SHA. The CSP `connect-src`
+  admits the GlitchTip ingest path.
+
 ## Security
 
 - Contact form protected with Cloudflare Turnstile (fails closed: no secret, no
