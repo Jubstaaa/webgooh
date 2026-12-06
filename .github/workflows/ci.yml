@@ -86,6 +86,8 @@ jobs:
                   build-args: |
                       NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ github.event_name == 'pull_request' && '1x00000000000000000000AA' || secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
                       NEXT_PUBLIC_SITE_URL=${{ github.event_name == 'pull_request' && 'https://webgooh.tech' || secrets.NEXT_PUBLIC_SITE_URL }}
+                      NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+                      NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
             - uses: Jubstaaa/deploy-actions/image-scan@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
               with:
                   image: ${{ env.IMAGE }}:candidate

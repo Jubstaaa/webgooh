@@ -35,6 +35,7 @@
         "lighthouse:production": "lhci autorun --config=lighthouserc.production.json"
     },
     "dependencies": {
+        "@jubstaa/glitchtip": "^1.0.0",
         "@marsidev/react-turnstile": "^1.6.3",
         "@payloadcms/db-sqlite": "3.94.0",
         "@payloadcms/next": "3.94.0",
@@ -42,6 +43,7 @@
         "@payloadcms/storage-s3": "3.94.0",
         "@payloadcms/translations": "3.94.0",
         "@payloadcms/ui": "3.94.0",
+        "@sentry/nextjs": "^11.23.0",
         "@sindresorhus/slugify": "^4.0.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",

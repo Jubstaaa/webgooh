@@ -15,6 +15,7 @@ import { Projects } from '@/collections/projects'
 import { Services } from '@/collections/services'
 import { Users } from '@/collections/users'
 import { SiteSettings } from '@/globals/site-settings'
+import { reportPayloadError } from '@/lib/glitchtip'
 import { CDN_BASE, S3_BUCKET, S3_REGION, SITE_URL } from '@/lib/site.mjs'
 import { migrations } from '@/migrations'
 
@@ -67,6 +68,9 @@ export default buildConfig({
     globals: [SiteSettings],
 
     graphQL: { disable: true },
+    hooks: {
+        afterError: [reportPayloadError],
+    },
     i18n: {
         fallbackLanguage: 'tr',
         supportedLanguages: { tr },

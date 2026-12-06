@@ -2,6 +2,10 @@ import { describe, expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 void mock.module('@/app/fonts', () => ({ fontVariables: 'fonts' }))
+void mock.module('@sentry/nextjs', () => ({
+    captureException: mock(),
+    init: mock(),
+}))
 
 const { default: GlobalError } = await import('./global-error')
 

@@ -7,6 +7,7 @@ const runtimeEnv = z
         CF_ACCESS_AUD: required.optional(),
         CF_ACCESS_TEAM_DOMAIN: z.url().optional(),
         DATABASE_URI: required,
+        GLITCHTIP_DSN: z.url().or(z.literal('')).optional(),
         PAYLOAD_SECRET: required,
         S3_ACCESS_KEY_ID: required,
         S3_SECRET_ACCESS_KEY: required,
