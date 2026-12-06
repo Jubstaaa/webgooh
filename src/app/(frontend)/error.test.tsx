@@ -1,8 +1,13 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+const captureException = mock()
+
 void mock.module('@sentry/nextjs', () => ({
-    captureException: mock(),
+    captureException,
     init: mock(),
 }))
 
@@ -21,5 +26,30 @@ describe('ErrorPage', () => {
         )
         expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Ana sayfaya dön<\/a>/)
         expect(html).not.toContain('boom')
+    })
+
+    describe('in the browser', () => {
+        let root: Root
+
+        beforeEach(() => {
+            GlobalRegistrator.register({ url: 'http://localhost/' })
+            Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+            captureException.mockClear()
+        })
+
+        afterEach(async () => {
+            act(() => root.unmount())
+            await GlobalRegistrator.unregister()
+        })
+
+        test('reports the render error once it mounts', () => {
+            const error = new Error('boom')
+            root = createRoot(
+                document.body.appendChild(document.createElement('div'))
+            )
+            act(() => root.render(<ErrorPage error={error} retry={() => {}} />))
+
+            expect(captureException).toHaveBeenCalledWith(error)
+        })
     })
 })
