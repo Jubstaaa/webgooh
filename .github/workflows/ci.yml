@@ -82,7 +82,7 @@ jobs:
                   tags: ${{ steps.meta.outputs.tags }}
                   labels: ${{ steps.meta.outputs.labels }}
                   cache-from: type=gha
-                  cache-to: type=gha,mode=max
+                  cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
                   build-args: |
                       NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ github.event_name == 'pull_request' && '1x00000000000000000000AA' || secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
                       NEXT_PUBLIC_SITE_URL=${{ github.event_name == 'pull_request' && 'https://webgooh.tech' || secrets.NEXT_PUBLIC_SITE_URL }}
