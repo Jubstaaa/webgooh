@@ -51,6 +51,21 @@ describe('parseRuntimeEnv', () => {
         )
     })
 
+    test.each(['', 'https://key@errors.webgooh.tech/3'])(
+        'accepts a GlitchTip DSN that is a URL or empty, as compose passes it unset: %p',
+        dsn => {
+            expect(() =>
+                parseRuntimeEnv({ ...complete, GLITCHTIP_DSN: dsn })
+            ).not.toThrow()
+        }
+    )
+
+    test('rejects a GlitchTip DSN that is not a URL', () => {
+        expect(() =>
+            parseRuntimeEnv({ ...complete, GLITCHTIP_DSN: 'not a dsn' })
+        ).toThrow('GLITCHTIP_DSN')
+    })
+
     test('rejects an Access team domain that is not a URL', () => {
         expect(() =>
             parseRuntimeEnv({
