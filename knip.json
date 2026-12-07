@@ -4,9 +4,9 @@
     "entry": [
         "src/payload.config.ts",
         "src/app/(payload)/admin/importMap.js",
-        "scripts/**/*.{ts,sh}"
+        "scripts/**/*.sh"
     ],
-    "project": ["src/**/*.{ts,tsx,mjs,js,css}", "scripts/**/*.ts"],
+    "project": ["src/**/*.{ts,tsx,mjs,js,css}"],
     "ignore": ["src/payload-types.ts"],
     "ignoreDependencies": ["@payloadcms/ui"],
     "ignoreIssues": {
