@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Cloudflare Access application audience tag: a public identifier carried in every Access JWT, not a secret"
+paths = ['''^config/deploy\.yml$''']
+regexes = ['''^15bc585c2bd0dfa27e9be96ce0726b50c75a04b362e2e66585987c3f7f2b1ba0$''']
+condition = "AND"
