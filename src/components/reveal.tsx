@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 interface RevealProps {
     as?: 'article' | 'div' | 'li' | 'section'

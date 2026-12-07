@@ -1,25 +1,20 @@
-import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 
-interface BadgeProps extends Omit<
-    React.HTMLAttributes<HTMLSpanElement>,
+interface CategoryBadgeProps extends Omit<
+    React.ComponentProps<typeof Badge>,
     'color'
 > {
     color?: null | string | undefined
 }
 
-export function Badge({
+export function CategoryBadge({
     children,
-    className,
     color,
     style,
     ...props
-}: BadgeProps) {
+}: CategoryBadgeProps) {
     return (
-        <span
-            className={cn(
-                'bg-ink/80 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.7rem] tracking-wider uppercase backdrop-blur-md',
-                className
-            )}
+        <Badge
             style={{
                 borderColor: color ? `${color}66` : undefined,
                 color: color ?? undefined,
@@ -34,6 +29,6 @@ export function Badge({
                 />
             ) : null}
             <span className="text-paper/90">{children}</span>
-        </span>
+        </Badge>
     )
 }

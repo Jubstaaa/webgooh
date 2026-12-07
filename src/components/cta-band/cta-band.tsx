@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 
 import { BorderBeam } from '@/components/border-beam'
-import { ButtonLink } from '@/components/button'
 import { Magnetic } from '@/components/magnetic'
 import { Reveal } from '@/components/reveal'
+import { Button } from '@/components/ui/button'
 
 import { LazyParticleField } from './lazy-particle-field'
 
@@ -34,10 +35,12 @@ export function CtaBand({
                         {description}
                     </p>
                     <Magnetic>
-                        <ButtonLink href="/iletisim" size="lg">
-                            Teklif alın
-                            <ArrowRight className="size-4" />
-                        </ButtonLink>
+                        <Button asChild size="lg">
+                            <Link href="/iletisim">
+                                Teklif alın
+                                <ArrowRight className="size-4" />
+                            </Link>
+                        </Button>
                     </Magnetic>
                 </div>
             </Reveal>

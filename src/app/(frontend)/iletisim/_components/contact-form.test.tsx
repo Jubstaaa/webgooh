@@ -32,7 +32,7 @@ describe('ContactForm', () => {
 
     test('keeps the honeypot, service select and message field', () => {
         expect(html).toContain('name="company_website"')
-        expect(html).toContain('<option value="Web">Web</option>')
+        expect(html).toMatch(/<option[^>]*value="Web"[^>]*>Web<\/option>/)
         expect(html).toContain('name="message"')
     })
 

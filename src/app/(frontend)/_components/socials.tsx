@@ -1,26 +1,30 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { SiteSetting } from '@payload-types'
-import type { IconType } from 'react-icons'
 
+import { config } from '@fortawesome/fontawesome-svg-core'
 import {
-    PiFacebookLogoBold,
-    PiInstagramLogoBold,
-    PiLinkedinLogoBold,
-    PiPinterestLogoBold,
-    PiXLogoBold,
-    PiYoutubeLogoBold,
-} from 'react-icons/pi'
+    faFacebook,
+    faInstagram,
+    faLinkedin,
+    faPinterest,
+    faXTwitter,
+    faYoutube,
+} from '@fortawesome/free-brands-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+
+config.autoAddCss = false
 
 interface SocialsProps {
     socials: SiteSetting['socials']
 }
 
-const brandIcons: Record<string, IconType> = {
-    facebook: PiFacebookLogoBold,
-    instagram: PiInstagramLogoBold,
-    linkedin: PiLinkedinLogoBold,
-    pinterest: PiPinterestLogoBold,
-    x: PiXLogoBold,
-    youtube: PiYoutubeLogoBold,
+const brandIcons: Record<string, IconDefinition> = {
+    facebook: faFacebook,
+    instagram: faInstagram,
+    linkedin: faLinkedin,
+    pinterest: faPinterest,
+    x: faXTwitter,
+    youtube: faYoutube,
 }
 
 export function Socials({ socials }: SocialsProps) {
@@ -29,7 +33,7 @@ export function Socials({ socials }: SocialsProps) {
     return (
         <div className="flex flex-wrap gap-2">
             {socials.map(social => {
-                const Icon = brandIcons[social.platform]
+                const icon = brandIcons[social.platform]
 
                 return (
                     <a
@@ -39,7 +43,9 @@ export function Socials({ socials }: SocialsProps) {
                         key={social.id}
                         rel="noreferrer"
                         target="_blank">
-                        {Icon ? <Icon aria-hidden className="size-4" /> : null}
+                        {icon ? (
+                            <FontAwesomeIcon className="size-4" icon={icon} />
+                        ) : null}
                     </a>
                 )
             })}

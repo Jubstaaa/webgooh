@@ -9,17 +9,20 @@ void mock.module('next/navigation', () => ({ usePathname: () => '/' }))
 const { Header } = await import('./header')
 
 describe('Header', () => {
-    test('the menu toggle announces the closed mobile menu it controls', () => {
+    test('the menu toggle announces the closed menu', () => {
         const html = renderToStaticMarkup(<Header />)
 
-        expect(html).toContain('aria-controls="mobile-menu"')
-        expect(html).toContain('aria-expanded="false"')
+        expect(html).toMatch(
+            /<button[^>]*aria-expanded="false"[^>]*aria-label="Menüyü aç\/kapat"/
+        )
     })
 
-    test('the closed mobile menu stays out of the tab order', () => {
+    test('the closed mobile menu is hidden and holds no links', () => {
         const html = renderToStaticMarkup(<Header />)
 
-        expect(html).toMatch(/<div[^>]*id="mobile-menu"[^>]*inert=""/)
+        expect(html).toMatch(
+            /<div[^>]*hidden=""[^>]*data-slot="collapsible-content"[^>]*><\/div>/
+        )
     })
 
     describe('in the browser', () => {
@@ -35,13 +38,13 @@ describe('Header', () => {
             await GlobalRegistrator.unregister()
         })
 
-        test('the toggle opens the menu and lets keyboard users into it', () => {
+        test('the toggle opens the menu with its links', () => {
             root = createRoot(
                 document.body.appendChild(document.createElement('div'))
             )
             act(() => root.render(<Header />))
             const toggle = document.querySelector(
-                '[aria-controls="mobile-menu"]'
+                '[data-slot="collapsible-trigger"]'
             )
 
             act(() => {
@@ -52,8 +55,10 @@ describe('Header', () => {
 
             expect(toggle?.getAttribute('aria-expanded')).toBe('true')
             expect(
-                document.getElementById('mobile-menu')?.hasAttribute('inert')
-            ).toBe(false)
+                document
+                    .getElementById(toggle?.getAttribute('aria-controls') ?? '')
+                    ?.querySelector('a')
+            ).not.toBeNull()
         })
 
         test('following a menu link closes the menu', () => {
@@ -62,7 +67,7 @@ describe('Header', () => {
             )
             act(() => root.render(<Header />))
             const toggle = document.querySelector(
-                '[aria-controls="mobile-menu"]'
+                '[data-slot="collapsible-trigger"]'
             )
             act(() => {
                 toggle?.dispatchEvent(
@@ -71,12 +76,14 @@ describe('Header', () => {
             })
 
             act(() => {
-                document.querySelector('#mobile-menu a')?.dispatchEvent(
-                    new MouseEvent('click', {
-                        bubbles: true,
-                        cancelable: true,
-                    })
-                )
+                document
+                    .querySelector('[data-slot="collapsible-content"] a')
+                    ?.dispatchEvent(
+                        new MouseEvent('click', {
+                            bubbles: true,
+                            cancelable: true,
+                        })
+                    )
             })
 
             expect(toggle?.getAttribute('aria-expanded')).toBe('false')

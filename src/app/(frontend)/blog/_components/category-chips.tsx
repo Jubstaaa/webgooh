@@ -1,8 +1,7 @@
 import type { Category } from '@payload-types'
 
+import { cn } from 'cn'
 import Link from 'next/link'
-
-import { cn } from '@/lib/utils'
 
 interface CategoryChipsProps {
     activeSlug?: string | undefined
