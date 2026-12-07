@@ -30,6 +30,7 @@ RUN export PAYLOAD_SECRET=build-time-placeholder \
     && bun run build
 
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
+LABEL service=webgooh
 RUN apk upgrade --no-cache \
     && apk add --no-cache libc6-compat
 WORKDIR /app
@@ -56,4 +57,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --start-interval=2s --retries=3 \
     CMD ["sh", "-c", "wget -q -O /dev/null -T 3 \"http://$HOSTNAME:3000/api/health\""]
 
-CMD ["node", "server.js"]
+CMD ["node", "--env-file-if-exists=/run/secrets/app.env", "server.js"]

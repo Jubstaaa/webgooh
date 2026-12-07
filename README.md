@@ -46,13 +46,13 @@ To upgrade Payload or change a collection, bump every `payload` and `@payloadcms
 
 ## Deployment
 
-Pull requests and pushes to `main` run the quality gate, a `payload` job (migrations and generated files) and an `image` job that builds the image, scans it with Trivy, boots it with the production compose file from [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/webgooh) on an empty database and smoke-tests it. On `main` that exact image is pushed as `ghcr.io/jubstaaa/webgooh:<sha>` and released through the `compose` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): the host snapshots `webgooh.db` (newest five kept), starts the tag and, if `/api/health` never passes, restores the snapshot and the previous tag.
+Pull requests run the quality gate, a `payload` job (migrations and generated files) and an `image` job that builds the image, scans it with Trivy, starts it with the limits of `config/deploy.yml` on an empty database and smoke-tests it, then pushes it under the hash of the commit's tree with a build-provenance attestation. A push to `main` reuses that verified image when the tree matches (otherwise it runs the same CI) and releases it with [Kamal](https://kamal-deploy.org) through the `kamal` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): the host snapshots `webgooh.db` (newest five kept), kamal-proxy switches to the new container once `/api/health` passes, and if it never does the app is stopped, the snapshot restored and the previous release started, since Payload migrates at start. Secrets come from `/opt/webgooh/.env`, mounted read-only at `/run/secrets/app.env`. The Turnstile site key is a repository variable, because it is public and pull requests build the image production runs.
 
 To roll back, run `gh workflow run deploy.yml --ref main -f image_tag=<sha>`, adding `-f restore_snapshot=true` when the release being rolled back applied a migration; that discards every write since the snapshot. Rollback targets must serve `/api/health`.
 
 `lighthouse.yml` audits the deployed site every Monday, because pull requests start with an empty database and have no pages to audit.
 
-To run the production image locally, build it with `--build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=...`, fetch the compose file from webgooh-stacks and start it with `IMAGE_TAG`, `DATA_DIR` and `IMAGE_CACHE_DIR` set, since Docker Desktop does not share `/opt`.
+To run the production image locally, build it with `--build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=...` and start it with the `docker run` of the `image` job in `.github/workflows/ci.yml`, pointing the volumes at local folders.
 
 ## License
 
