@@ -5,11 +5,6 @@ on:
     schedule:
         - cron: '17 5 * * 1'
     workflow_call:
-        secrets:
-            NEXT_PUBLIC_TURNSTILE_SITE_KEY:
-                required: true
-            NEXT_PUBLIC_SITE_URL:
-                required: true
 
 permissions:
     contents: read
@@ -61,70 +56,110 @@ jobs:
         permissions:
             contents: read
             packages: write
+            id-token: write
+            attestations: write
+        env:
+            PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - id: meta
-              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+            - if: env.PUSH == 'true'
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
-                  images: ${{ env.IMAGE }}
-                  tags: |
-                      type=raw,value=candidate
-                      type=sha,format=long,prefix=
-            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-            - name: Build candidate
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - id: tree
+              if: github.event_name == 'pull_request' && env.PUSH == 'true'
+              uses: Jubstaaa/deploy-actions/image-tag@b08c4e0c6048d84ddbcaeb77a37097b3a4874bae # v4.7.0
+              with:
+                  image: ${{ env.IMAGE }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - id: tag
+              env:
+                  TREE_TAG: ${{ steps.tree.outputs.tag }}
+              run: echo "tag=${TREE_TAG:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+            - if: steps.tree.outputs.found != 'true'
+              uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+            - name: Build
+              if: steps.tree.outputs.found != 'true'
               uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
                   context: .
                   load: true
                   push: false
-                  tags: ${{ steps.meta.outputs.tags }}
-                  labels: ${{ steps.meta.outputs.labels }}
+                  tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
                   build-args: |
-                      NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ github.event_name == 'pull_request' && '1x00000000000000000000AA' || secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-                      NEXT_PUBLIC_SITE_URL=${{ github.event_name == 'pull_request' && 'https://webgooh.tech' || secrets.NEXT_PUBLIC_SITE_URL }}
+                      NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
                       NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
                       NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
-            - uses: Jubstaaa/deploy-actions/image-scan@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
+            - if: steps.tree.outputs.found != 'true'
+              uses: Jubstaaa/deploy-actions/image-scan@b08c4e0c6048d84ddbcaeb77a37097b3a4874bae # v4.7.0
               with:
-                  image: ${{ env.IMAGE }}:candidate
-            - name: Fetch the production compose file
-              run: curl -fsSL --retry 3 -o docker-compose.yml https://raw.githubusercontent.com/Jubstaaa/webgooh-stacks/main/apps/webgooh/docker-compose.yml
-            - name: Start candidate
+                  image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+            - name: Start the image as config/deploy.yml runs it
+              if: steps.tree.outputs.found != 'true'
               env:
-                  IMAGE_TAG: candidate
-                  HEALTH_REQUIRE_DATA: 'false'
+                  IMAGE_REF: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   DATA_DIR: ${{ runner.temp }}/data
                   IMAGE_CACHE_DIR: ${{ runner.temp }}/image-cache
-                  PAYLOAD_SECRET: ci-smoke
-                  TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
-                  S3_ACCESS_KEY_ID: ci-smoke
-                  S3_SECRET_ACCESS_KEY: ci-smoke
+                  SECRETS: ${{ runner.temp }}/app.env
               run: |
                   install -d -m 777 "$DATA_DIR" "$IMAGE_CACHE_DIR"
-                  docker compose up -d --wait --wait-timeout 120 web
-            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+                  {
+                      echo "PAYLOAD_SECRET=ci-smoke"
+                      echo "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA"
+                      echo "S3_ACCESS_KEY_ID=ci-smoke"
+                      echo "S3_SECRET_ACCESS_KEY=ci-smoke"
+                      echo "NEXT_PUBLIC_SITE_URL=https://webgooh.tech"
+                  } > "$SECRETS"
+                  sudo chown 1001 "$SECRETS"
+                  sudo chmod 400 "$SECRETS"
+                  docker run -d --name webgooh \
+                      --publish 127.0.0.1:3001:3000 \
+                      --memory 256m --pids-limit 128 --cap-drop ALL \
+                      --security-opt no-new-privileges:true \
+                      --env NODE_ENV=production \
+                      --env DATABASE_URI=file:/app/data/webgooh.db \
+                      --env HEALTH_REQUIRE_DATA=false \
+                      --volume "$DATA_DIR:/app/data" \
+                      --volume "$IMAGE_CACHE_DIR:/app/.next/cache/images" \
+                      --volume "$SECRETS:/run/secrets/app.env:ro" \
+                      "$IMAGE_REF"
+                  curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors \
+                      --max-time 5 http://127.0.0.1:3001/api/health > /dev/null
+            - if: steps.tree.outputs.found != 'true'
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
                   bun-version-file: package.json
+                  no-cache: true
             - name: Smoke test
+              if: steps.tree.outputs.found != 'true'
               run: bun scripts/smoke.ts http://127.0.0.1:3001
-            - name: Candidate logs
+            - name: Logs
               if: failure()
-              env:
-                  IMAGE_TAG: candidate
-              run: docker compose logs web
-            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-              if: github.ref == 'refs/heads/main'
+              run: docker logs webgooh
+            - id: push
+              if: steps.tree.outputs.found != 'true' && env.PUSH == 'true'
+              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
-                  registry: ghcr.io
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-            - name: Push the SHA tag
-              if: github.ref == 'refs/heads/main'
-              run: docker push "$IMAGE:$GITHUB_SHA"
+                  context: .
+                  push: true
+                  tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+                  cache-from: type=gha
+                  build-args: |
+                      NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+                      NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+                      NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
+            - if: steps.push.outputs.digest
+              uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+              with:
+                  subject-name: ${{ env.IMAGE }}
+                  subject-digest: ${{ steps.push.outputs.digest }}
 
     check:
         if: always()
