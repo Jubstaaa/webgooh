@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { Badge } from '@/components/badge'
+import { CategoryBadge } from '@/components/category-badge'
 import { JsonLd } from '@/components/json-ld'
 import { PostCard } from '@/components/post-card'
 import { PostMeta } from '@/components/post-meta'
@@ -58,7 +58,9 @@ export function BlogDetail({ post, related }: BlogDetailProps) {
                     </Link>
                     <div className="flex flex-wrap items-center gap-3">
                         {cat ? (
-                            <Badge color={cat.color}>{cat.title}</Badge>
+                            <CategoryBadge color={cat.color}>
+                                {cat.title}
+                            </CategoryBadge>
                         ) : null}
                         <PostMeta
                             minutes={minutes}

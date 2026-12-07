@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import {
     Cloud,
     Code2,
@@ -9,8 +10,6 @@ import {
     Smartphone,
     Sparkles,
 } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 const iconMap: Record<string, LucideIcon> = {
     'cloud': Cloud,

@@ -1,19 +1,23 @@
 'use client'
 
+import { cn } from 'cn'
 import { Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { ButtonLink } from '@/components/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 
 import { Logo } from './logo'
 import { mainNav } from './navigation'
 
 interface MobileMenuProps extends NavProps {
     onNavigate: () => void
-    open: boolean
 }
 
 interface NavProps {
@@ -33,46 +37,39 @@ export function Header() {
         href === '/' ? pathname === '/' : pathname.startsWith(href)
 
     return (
-        <header
-            className={cn(
-                'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-                scrolled
-                    ? 'border-line bg-ink/80 border-b backdrop-blur-xl'
-                    : 'border-b border-transparent'
-            )}>
-            <div className="container-x flex h-16 items-center justify-between">
-                <Logo />
+        <Collapsible asChild onOpenChange={setOpen} open={open}>
+            <header
+                className={cn(
+                    'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+                    scrolled
+                        ? 'border-line bg-ink/80 border-b backdrop-blur-xl'
+                        : 'border-b border-transparent'
+                )}>
+                <div className="container-x flex h-16 items-center justify-between">
+                    <Logo />
 
-                <DesktopNav isActive={isActive} />
+                    <DesktopNav isActive={isActive} />
 
-                <div className="hidden md:block">
-                    <ButtonLink href="/iletisim" size="sm">
-                        Teklif Al
-                    </ButtonLink>
+                    <div className="hidden md:block">
+                        <Button asChild size="sm">
+                            <Link href="/iletisim">Teklif Al</Link>
+                        </Button>
+                    </div>
+
+                    <CollapsibleTrigger
+                        aria-label="Menüyü aç/kapat"
+                        className="border-line text-paper grid size-10 place-items-center rounded-xl border md:hidden">
+                        {open ? (
+                            <X className="size-5" />
+                        ) : (
+                            <Menu className="size-5" />
+                        )}
+                    </CollapsibleTrigger>
                 </div>
 
-                <button
-                    aria-controls="mobile-menu"
-                    aria-expanded={open}
-                    aria-label="Menüyü aç/kapat"
-                    className="border-line text-paper grid size-10 place-items-center rounded-xl border md:hidden"
-                    onClick={() => {
-                        setOpen(v => !v)
-                    }}>
-                    {open ? (
-                        <X className="size-5" />
-                    ) : (
-                        <Menu className="size-5" />
-                    )}
-                </button>
-            </div>
-
-            <MobileMenu
-                isActive={isActive}
-                onNavigate={closeMenu}
-                open={open}
-            />
-        </header>
+                <MobileMenu isActive={isActive} onNavigate={closeMenu} />
+            </header>
+        </Collapsible>
     )
 }
 
@@ -96,18 +93,10 @@ function DesktopNav({ isActive }: NavProps) {
     )
 }
 
-function MobileMenu({ isActive, onNavigate, open }: MobileMenuProps) {
+function MobileMenu({ isActive, onNavigate }: MobileMenuProps) {
     return (
-        <div
-            className={cn(
-                'bg-ink/95 grid overflow-hidden border-t backdrop-blur-xl transition-[grid-template-rows,opacity,border-color] duration-300 md:hidden',
-                open
-                    ? 'border-line grid-rows-[1fr] opacity-100'
-                    : 'grid-rows-[0fr] border-transparent opacity-0'
-            )}
-            id="mobile-menu"
-            inert={!open}>
-            <div className="min-h-0">
+        <CollapsibleContent className="bg-ink/95 border-line data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden border-t backdrop-blur-xl duration-300 md:hidden">
+            <div>
                 <nav className="container-x flex flex-col gap-1 py-4">
                     {mainNav.map(item => (
                         <Link
@@ -123,15 +112,14 @@ function MobileMenu({ isActive, onNavigate, open }: MobileMenuProps) {
                             {item.label}
                         </Link>
                     ))}
-                    <ButtonLink
-                        className="mt-2"
-                        href="/iletisim"
-                        onClick={onNavigate}>
-                        Teklif Al
-                    </ButtonLink>
+                    <Button asChild className="mt-2">
+                        <Link href="/iletisim" onClick={onNavigate}>
+                            Teklif Al
+                        </Link>
+                    </Button>
                 </nav>
             </div>
-        </div>
+        </CollapsibleContent>
     )
 }
 

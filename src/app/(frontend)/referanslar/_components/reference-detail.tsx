@@ -4,9 +4,9 @@ import { ArrowLeft, ExternalLink } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { ButtonLink } from '@/components/button'
 import { CtaBand } from '@/components/cta-band/cta-band'
 import { RichText } from '@/components/rich-text'
+import { Button } from '@/components/ui/button'
 import { mediaAlt, mediaUrl } from '@/lib/media'
 
 interface ReferenceDetailProps {
@@ -51,15 +51,15 @@ export function ReferenceDetail({ project }: ReferenceDetailProps) {
                             </span>
                         ))}
                         {project.url ? (
-                            <ButtonLink
-                                className="ml-1"
-                                href={project.url}
-                                rel="noreferrer"
-                                size="sm"
-                                target="_blank">
-                                Siteyi ziyaret et
-                                <ExternalLink className="size-3.5" />
-                            </ButtonLink>
+                            <Button asChild className="ml-1" size="sm">
+                                <Link
+                                    href={project.url}
+                                    rel="noreferrer"
+                                    target="_blank">
+                                    Siteyi ziyaret et
+                                    <ExternalLink className="size-3.5" />
+                                </Link>
+                            </Button>
                         ) : null}
                     </div>
                 </div>

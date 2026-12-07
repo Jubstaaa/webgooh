@@ -1,8 +1,7 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react'
-
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 interface RichTextProps {
     className?: string

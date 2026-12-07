@@ -1,9 +1,10 @@
 'use client'
 
+import { cn } from 'cn'
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 interface FloatingActionsProps {
     whatsapp?: null | string | undefined
@@ -34,16 +35,19 @@ export function FloatingActions({ whatsapp }: FloatingActionsProps) {
 
     return (
         <div className="fixed right-5 bottom-5 z-50 flex flex-col items-center gap-3">
-            <button
+            <Button
                 aria-label="Sayfa başına dön"
                 className={cn(
-                    'border-line bg-surface/80 text-paper hover:border-brand/60 hover:text-brand-bright grid size-11 place-items-center rounded-full border backdrop-blur-md transition-[color,border-color,opacity,scale] duration-200',
+                    'bg-surface/80 hover:bg-surface/80 hover:text-brand-bright backdrop-blur-md transition-[color,border-color,opacity,scale]',
                     showTop ? 'scale-100 opacity-100' : 'scale-60 opacity-0'
                 )}
                 inert={!showTop}
-                onClick={scrollToTop}>
+                onClick={scrollToTop}
+                size="icon"
+                type="button"
+                variant="outline">
                 <ArrowUp className="size-5" />
-            </button>
+            </Button>
 
             {whatsappUrl ? (
                 <a

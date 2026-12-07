@@ -1,9 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect } from 'react'
 
-import { Button, ButtonLink } from '@/components/button'
 import { StatusMessage } from '@/components/status-message'
+import { Button } from '@/components/ui/button'
 import { reportRenderError } from '@/lib/glitchtip'
 
 export interface ErrorBoundaryProps {
@@ -24,9 +25,9 @@ export function ErrorMessage({ error, retry }: ErrorBoundaryProps) {
             <Button onClick={retry} type="button">
                 Tekrar dene
             </Button>
-            <ButtonLink href="/" variant="outline">
-                Ana sayfaya dön
-            </ButtonLink>
+            <Button asChild variant="outline">
+                <Link href="/">Ana sayfaya dön</Link>
+            </Button>
         </StatusMessage>
     )
 }

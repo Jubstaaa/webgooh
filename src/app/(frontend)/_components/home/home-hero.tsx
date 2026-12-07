@@ -1,8 +1,9 @@
 import { ArrowRight, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
 
 import { BorderBeam } from '@/components/border-beam'
-import { ButtonLink } from '@/components/button'
 import { Magnetic } from '@/components/magnetic'
+import { Button } from '@/components/ui/button'
 import { getContentCounts } from '@/lib/queries'
 import { SITE_URL } from '@/lib/site.mjs'
 
@@ -75,18 +76,17 @@ function HeroCopy() {
 
             <div className="flex flex-wrap items-center gap-3">
                 <Magnetic>
-                    <ButtonLink href="/iletisim" size="lg">
-                        Projenizi konuşalım
-                        <ArrowRight className="size-4" />
-                    </ButtonLink>
+                    <Button asChild size="lg">
+                        <Link href="/iletisim">
+                            Projenizi konuşalım
+                            <ArrowRight className="size-4" />
+                        </Link>
+                    </Button>
                 </Magnetic>
                 <Magnetic>
-                    <ButtonLink
-                        href="/hizmetlerimiz"
-                        size="lg"
-                        variant="outline">
-                        Hizmetleri keşfet
-                    </ButtonLink>
+                    <Button asChild size="lg" variant="outline">
+                        <Link href="/hizmetlerimiz">Hizmetleri keşfet</Link>
+                    </Button>
                 </Magnetic>
             </div>
         </div>

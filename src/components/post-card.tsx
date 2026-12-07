@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { mediaAlt, mediaUrl } from '@/lib/media'
 import { readingMinutes } from '@/lib/reading-time'
 
-import { Badge } from './badge'
+import { CategoryBadge } from './category-badge'
 import { PostMeta } from './post-meta'
 
 interface PostCardProps {
@@ -44,9 +44,11 @@ export function PostCard({
                 ) : null}
                 <div className="from-ink/70 absolute inset-0 bg-gradient-to-t to-transparent" />
                 {cat ? (
-                    <Badge className="absolute top-4 left-4" color={cat.color}>
+                    <CategoryBadge
+                        className="absolute top-4 left-4"
+                        color={cat.color}>
                         {cat.title}
-                    </Badge>
+                    </CategoryBadge>
                 ) : null}
             </div>
 

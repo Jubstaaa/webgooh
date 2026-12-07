@@ -7,5 +7,8 @@ export default defineConfig([
         'src/migrations/**',
         'src/app/(payload)/**',
     ]),
-    ...next({ tsconfigRootDir: import.meta.dirname }),
+    ...next({
+        generated: ['src/components/ui/**'],
+        tsconfigRootDir: import.meta.dirname,
+    }),
 ])

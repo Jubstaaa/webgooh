@@ -5,8 +5,10 @@ import { CheckCircle2, Send } from 'lucide-react'
 import { useActionState, useEffect, useRef } from 'react'
 import { useFormStatus } from 'react-dom'
 
-import { Button } from '@/components/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 
 import type { ContactState } from '../_actions/submit-contact'
 
@@ -56,9 +58,6 @@ const TEXT_FIELDS = [
 
 const initialState: ContactState = { status: 'idle' }
 
-const inputClass =
-    'w-full rounded-xl border border-line bg-surface/40 px-4 py-3 text-sm text-paper placeholder:text-faint transition-colors focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20'
-
 export function ContactForm({ action, services }: ContactFormProps) {
     const [state, formAction] = useActionState(action, initialState)
 
@@ -94,10 +93,9 @@ export function ContactForm({ action, services }: ContactFormProps) {
                         key={name}
                         label={label}>
                         {control => (
-                            <input
+                            <Input
                                 {...control}
                                 {...attributes}
-                                className={inputClass}
                                 defaultValue={state.values?.[name] ?? ''}
                                 name={name}
                             />
@@ -111,27 +109,27 @@ export function ContactForm({ action, services }: ContactFormProps) {
                 id="service"
                 label="İlgilendiğiniz hizmet">
                 {control => (
-                    <select
+                    <NativeSelect
                         {...control}
-                        className={cn(inputClass, 'appearance-none')}
                         defaultValue={state.values?.service ?? ''}
                         key={state.attempt}
                         name="service">
-                        <option value="">Seçiniz</option>
+                        <NativeSelectOption value="">
+                            Seçiniz
+                        </NativeSelectOption>
                         {services.map(service => (
-                            <option key={service} value={service}>
+                            <NativeSelectOption key={service} value={service}>
                                 {service}
-                            </option>
+                            </NativeSelectOption>
                         ))}
-                    </select>
+                    </NativeSelect>
                 )}
             </FormField>
 
             <FormField error={errors.message} id="message" label="Mesajınız *">
                 {control => (
-                    <textarea
+                    <Textarea
                         {...control}
-                        className={cn(inputClass, 'min-h-32 resize-none')}
                         defaultValue={state.values?.message ?? ''}
                         maxLength={5000}
                         name="message"

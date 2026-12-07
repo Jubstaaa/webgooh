@@ -1,9 +1,9 @@
 'use client'
 
+import { cn } from 'cn'
 import { useEffect, useRef } from 'react'
 
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { cn } from '@/lib/utils'
 
 interface Particle {
     a: number

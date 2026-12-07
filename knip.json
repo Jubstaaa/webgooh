@@ -8,5 +8,8 @@
     ],
     "project": ["src/**/*.{ts,tsx,mjs,js,css}", "scripts/**/*.ts"],
     "ignore": ["src/payload-types.ts"],
-    "ignoreDependencies": ["@payloadcms/ui"]
+    "ignoreDependencies": ["@payloadcms/ui"],
+    "ignoreIssues": {
+        "src/components/ui/**": ["exports"]
+    }
 }
