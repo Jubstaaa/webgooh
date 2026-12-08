@@ -32,7 +32,8 @@
         "typecheck": "tsc --noEmit",
         "jscpd": "jscpd --fail-on-empty",
         "depcruise": "depcruise --config .dependency-cruiser.ts src scripts",
-        "lighthouse:production": "lhci autorun --config=lighthouserc.production.json"
+        "lighthouse:production": "lhci autorun --config=lighthouserc.production.json",
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise"
     },
     "dependencies": {
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
@@ -80,6 +81,7 @@
         "eslint-config-next": "16.4.6",
         "jscpd": "^5.4.3",
         "knip": "6.46.1",
+        "lefthook": "^2.3.2",
         "prettier": "^3.10.1",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "shadcn": "^4.24.1",

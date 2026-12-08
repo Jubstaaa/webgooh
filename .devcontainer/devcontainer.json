@@ -1,0 +1,6 @@
+{
+    "name": "webgooh",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "dev",
+    "workspaceFolder": "/workspace"
+}
