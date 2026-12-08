@@ -7,8 +7,9 @@ Corporate website and blog for a software, mobile, UX/UI, SEO, cybersecurity and
 ```mermaid
 flowchart LR
     visitor[Visitor] --> cf[Cloudflare, Turnstile, Access]
-    cf --> caddy[Shared Caddy]
-    caddy --> app[Next.js 16 + Payload 3 container]
+    cf --> tunnel["Cloudflare Tunnel (cloudflared on the host)"]
+    tunnel --> proxy[kamal-proxy on 127.0.0.1:3100]
+    proxy --> app[Next.js 16 + Payload 3 container]
     app --> db[(SQLite on a host bind mount)]
     app --> spaces[(Spaces media)]
     app --> gt[GlitchTip]
