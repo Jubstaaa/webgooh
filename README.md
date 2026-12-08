@@ -26,23 +26,31 @@ One Next.js standalone app with Payload CMS 3 in the same process and SQLite on 
 
 ## Getting started
 
-```bash
-bun install
+Requires Docker only.
+
+```sh
 cp .env.example .env
-bun run dev
+docker compose up --watch
 ```
+
+This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The SQLite database lives in the `data` volume at `/app/data/webgooh.db`. For the contact form, use Cloudflare's Turnstile test pair from `.env.example`.
 
 Open `http://localhost:3000/admin` and create the first admin user on the sign-up screen. Local development uses Payload's push mode; never run `bun run migrate` against a database that development pushed to.
 
-## Development
+Install the lefthook `pre-push` hook once; it runs `bun run verify` (format, lint, typecheck, test, knip, jscpd and depcruise) in the container before every push:
 
-```bash
-bun run format:check && bun run lint && bun run typecheck && bun run test
-bun run knip && bun run jscpd && bun run depcruise
-bun run migrate:check
+```sh
+docker compose run --rm dev bunx lefthook install
 ```
 
-To upgrade Payload or change a collection, bump every `payload` and `@payloadcms/*` package to the same version (or edit the collection), run `bun run migrate:create <name>` under Node 26, review and commit the SQL in `src/migrations/`. `migrate:check` in CI fails when the config and the committed migrations disagree. After the deploy, `bun run migrate:status` shows it applied.
+## Development
+
+```sh
+docker compose run --rm dev bun run verify
+docker compose run --rm dev bun run migrate:check
+```
+
+To upgrade Payload or change a collection, bump every `payload` and `@payloadcms/*` package to the same version (or edit the collection), run `docker compose run --rm dev bun run migrate:create <name>`, review and commit the SQL in `src/migrations/`. `migrate:check` in CI fails when the config and the committed migrations disagree. After the deploy, `bun run migrate:status` shows it applied.
 
 ## Deployment
 
