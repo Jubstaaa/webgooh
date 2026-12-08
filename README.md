@@ -33,7 +33,7 @@ cp .env.example .env
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The SQLite database lives in the `data` volume at `/app/data/webgooh.db`. For the contact form, use Cloudflare's Turnstile test pair from `.env.example`.
+This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The SQLite database lives in the `data` volume at `/workspace/data/webgooh.db`. For the contact form, use Cloudflare's Turnstile test pair from `.env.example`.
 
 Open `http://localhost:3000/admin` and create the first admin user on the sign-up screen. Local development uses Payload's push mode; never run `bun run migrate` against a database that development pushed to.
 
