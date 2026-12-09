@@ -26,6 +26,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
+            pull-requests: read
 
     deploy:
         needs: ci
