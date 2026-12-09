@@ -38,7 +38,7 @@ This installs the dependencies inside the container and starts `next dev` on `ht
 
 Open `http://localhost:3000/admin` and create the first admin user on the sign-up screen. Local development uses Payload's push mode; never run `bun run migrate` against a database that development pushed to.
 
-Install the lefthook `pre-push` hook once; it runs `bun run verify` (format, lint, typecheck, test, knip, jscpd and depcruise) in the container before every push:
+Install the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs) once; they run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push:
 
 ```sh
 docker compose run --rm dev bunx lefthook install
@@ -55,11 +55,11 @@ To upgrade Payload or change a collection, bump every `payload` and `@payloadcms
 
 ## Deployment
 
-Pull requests run the quality gate, a `payload` job (migrations and generated files) and an `image` job that builds the image, scans it with Trivy, starts it with the limits of `config/deploy.yml` on an empty database and smoke-tests it, then pushes it under the hash of the commit's tree with a build-provenance attestation. A push to `main` reuses that verified image when the tree matches (otherwise it runs the same CI) and releases it with [Kamal](https://kamal-deploy.org) through the `kamal` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): the host snapshots `webgooh.db` (newest five kept), kamal-proxy switches to the new container once `/api/health` passes, and if it never does the app is stopped, the snapshot restored and the previous release started, since Payload migrates at start. Secrets come from `/opt/webgooh/.env`, mounted read-only at `/run/secrets/app.env`. The Turnstile site key is a repository variable, because it is public and pull requests build the image production runs.
+Pull requests run the quality gate, a `payload` job (migrations and generated files) and an `image` job that builds the image, scans it with Trivy, starts it with the limits of `config/deploy.yml` on an empty database and smoke-tests it, then pushes it under the hash of the commit's tree with a build-provenance attestation. A push to `main` runs CI again and then the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), which reuses that verified image when the tree matches (otherwise it builds and scans it) and releases it with [Kamal](https://kamal-deploy.org), one deploy at a time on the droplet and none when nothing the image is built from changed: the host snapshots `webgooh.db` (newest five kept), kamal-proxy switches to the new container once `/api/health` passes, and if it never does the app is stopped, the snapshot restored and the previous release started, since Payload migrates at start. Secrets come from `/opt/webgooh/.env`, mounted read-only at `/run/secrets/app.env`. The Turnstile site key is a repository variable, because it is public and pull requests build the image production runs.
 
-To roll back, run `gh workflow run deploy.yml --ref main -f image_tag=<sha>`, adding `-f restore_snapshot=true` when the release being rolled back applied a migration; that discards every write since the snapshot. Rollback targets must serve `/api/health`.
+To roll back, run `gh workflow run deploy.yml --ref main -f version=<sha>`, adding `-f restore-snapshot=true` when the release being rolled back applied a migration; that discards every write since the snapshot. Rollback targets must serve `/api/health`.
 
-`lighthouse.yml` audits the deployed site every Monday, because pull requests start with an empty database and have no pages to audit.
+`lighthouse.yml` audits the deployed site every Monday, because pull requests start with an empty database and have no pages to audit; a failed audit opens a `lighthouse-failure` issue, which the next passing audit closes.
 
 To run the production image locally, build it with `--build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=...` and start it with the `docker run` of the `image` job in `.github/workflows/ci.yml`, pointing the volumes at local folders.
 
