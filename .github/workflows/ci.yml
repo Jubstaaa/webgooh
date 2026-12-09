@@ -18,7 +18,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             build: false
             node-version-file: .node-version
@@ -48,9 +48,54 @@ jobs:
                   bun run generate:importmap
                   git diff --exit-code -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
 
+    pages-changed:
+        if: ${{ github.event_name == 'pull_request' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        permissions:
+            pull-requests: read
+        outputs:
+            pages: ${{ steps.filter.outputs.pages }}
+        steps:
+            - id: filter
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  filters: |
+                      pages:
+                        - src/**
+                        - public/**
+                        - next.config.mjs
+                        - postcss.config.mjs
+                        - tsconfig.json
+                        - package.json
+                        - bun.lock
+                        - .github/workflows/ci.yml
+
+    smoke:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
+        with:
+            node-version-file: .node-version
+            build-script: build:local
+            start-command: env NODE_ENV=production PAYLOAD_SECRET=ci-smoke DATABASE_URI=file:/tmp/smoke.db TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA S3_ACCESS_KEY_ID=ci-smoke S3_SECRET_ACCESS_KEY=ci-smoke HEALTH_REQUIRE_DATA=false bun run start -p 3001
+            start-url: http://localhost:3001
+            base-urls: https://localhost:3000
+            paths: |
+                /
+                /hizmetlerimiz
+                /referanslar
+                /blog
+                /iletisim
+            env: |
+                NODE_ENV=production
+                PAYLOAD_SECRET=ci-smoke
+                DATABASE_URI=file:/tmp/smoke.db
+                NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+
     image:
         needs: [gate, payload]
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
         permissions:
@@ -59,7 +104,7 @@ jobs:
             id-token: write
             attestations: write
         env:
-            PUSH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+            PUSH: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -72,7 +117,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+              uses: Jubstaaa/deploy-actions/image-tag@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -97,7 +142,7 @@ jobs:
                       NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
                       NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+              uses: Jubstaaa/deploy-actions/image-scan@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - name: Start the image as config/deploy.yml runs it
@@ -132,7 +177,7 @@ jobs:
                   curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors \
                       --max-time 5 http://127.0.0.1:3001/api/health > /dev/null
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/setup-hurl@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+              uses: Jubstaaa/deploy-actions/setup-hurl@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
             - name: Smoke test
               if: steps.tree.outputs.found != 'true'
               run: hurl --test --max-time 15 --variable base=http://127.0.0.1:3001 scripts/smoke.hurl
@@ -159,11 +204,11 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, payload, image]
+        needs: [gate, payload, image, pages-changed, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: image
+                  allowed-skips: image, pages-changed, smoke
                   jobs: ${{ toJSON(needs) }}

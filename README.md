@@ -59,6 +59,8 @@ Pull requests run the quality gate, a `payload` job (migrations and generated fi
 
 To roll back, run `gh workflow run deploy.yml --ref main -f version=<sha>`, adding `-f restore-snapshot=true` when the release being rolled back applied a migration; that discards every write since the snapshot. Rollback targets must serve `/api/health`.
 
+Pull requests that change the site also run a Playwright smoke test of the main pages in Chromium, Firefox and WebKit at desktop and mobile sizes, against a local build on a freshly migrated empty database (`build:local` migrates, then builds).
+
 `lighthouse.yml` audits the deployed site every Monday, because pull requests start with an empty database and have no pages to audit; a failed audit opens a `lighthouse-failure` issue, which the next passing audit closes.
 
 To run the production image locally, build it with `--build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=...` and start it with the `docker run` of the `image` job in `.github/workflows/ci.yml`, pointing the volumes at local folders.
