@@ -74,12 +74,13 @@ jobs:
     smoke:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@2ca2eb26c771d599b82e78dceffff6f10d6b7e13 # v6.2.0
         with:
             node-version-file: .node-version
             build-script: build:local
-            start-command: env NODE_ENV=production PAYLOAD_SECRET=ci-smoke DATABASE_URI=file:/tmp/smoke.db TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA S3_ACCESS_KEY_ID=ci-smoke S3_SECRET_ACCESS_KEY=ci-smoke HEALTH_REQUIRE_DATA=false bun run start -p 3000
-            base-urls: http://localhost:3000
+            start-command: env NODE_ENV=production PAYLOAD_SECRET=ci-smoke DATABASE_URI=file:/tmp/smoke.db TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA S3_ACCESS_KEY_ID=ci-smoke S3_SECRET_ACCESS_KEY=ci-smoke HEALTH_REQUIRE_DATA=false bun run start -p 3001
+            start-url: http://localhost:3001
+            base-urls: https://localhost:3000
             paths: |
                 /
                 /hizmetlerimiz
@@ -94,7 +95,9 @@ jobs:
 
     image:
         needs: [gate, payload]
-        if: ${{ github.event_name == 'pull_request' }}
+        # On main (called by Deploy) it reuses the pull request's image, or builds and
+        # smoke-tests the image itself, so kamal-deploy never ships an untested build.
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
         permissions:
@@ -103,7 +106,7 @@ jobs:
             id-token: write
             attestations: write
         env:
-            PUSH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+            PUSH: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
