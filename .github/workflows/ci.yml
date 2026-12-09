@@ -95,8 +95,6 @@ jobs:
 
     image:
         needs: [gate, payload]
-        # On main (called by Deploy) it reuses the pull request's image, or builds and
-        # smoke-tests the image itself, so kamal-deploy never ships an untested build.
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
