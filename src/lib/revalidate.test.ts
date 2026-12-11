@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 const outsideRequest = new Error('static generation store missing')
 
-void mock.module('next/cache', () => ({
+vi.mock('next/cache', () => ({
     revalidatePath: () => {
         throw outsideRequest
     },
@@ -15,7 +15,7 @@ void mock.module('next/cache', () => ({
 
 const { mergeTargets, revalidateTargets } = await import('./revalidate')
 
-const consoleError = spyOn(console, 'error').mockImplementation(() => {})
+const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
 afterEach(() => {
     consoleError.mockClear()

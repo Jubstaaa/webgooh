@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
-void mock.module('server-only', () => ({}))
+vi.mock('server-only', () => ({}))
 
-void mock.module('next/cache', () => ({
+vi.mock('next/cache', () => ({
     revalidatePath: () => {},
     revalidateTag: () => {},
     unstable_cache: <T>(fn: T) => fn,
@@ -15,14 +15,14 @@ const COUNTS: Record<string, number> = {
     services: 8,
 }
 
-const find = mock((_args: Record<string, unknown>) =>
+const find = vi.fn((_args: Record<string, unknown>) =>
     Promise.resolve({ docs: [] })
 )
-const count = mock(({ collection }: { collection: string }) =>
+const count = vi.fn(({ collection }: { collection: string }) =>
     Promise.resolve({ totalDocs: COUNTS[collection] ?? 0 })
 )
 
-void mock.module('@/lib/payload', () => ({
+vi.mock('@/lib/payload', () => ({
     getPayloadClient: () =>
         Promise.resolve({
             count,

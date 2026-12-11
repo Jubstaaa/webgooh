@@ -1,6 +1,6 @@
 import type { Post } from '@payload-types'
 
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 import { readingMinutes } from '@/lib/reading-time'
 

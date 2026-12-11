@@ -1,14 +1,14 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-const captureException = mock()
+const captureException = vi.fn()
 
-void mock.module('@sentry/nextjs', () => ({
+vi.mock('@sentry/nextjs', () => ({
     captureException,
-    init: mock(),
+    init: vi.fn(),
 }))
 
 const { default: ErrorPage } = await import('./error')

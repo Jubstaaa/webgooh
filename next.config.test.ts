@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'bun:test'
 import { PHASE_PRODUCTION_SERVER } from 'next/constants.js'
+import { describe, expect, test } from 'vitest'
 
 import config from './next.config.mjs'
 

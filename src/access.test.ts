@@ -1,6 +1,6 @@
 import type { PayloadRequest } from 'payload'
 
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 import { anyone, authenticated } from '@/access'
 

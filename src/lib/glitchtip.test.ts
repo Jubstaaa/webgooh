@@ -1,10 +1,10 @@
 import { glitchtipOptions } from '@jubstaa/glitchtip'
-import { beforeEach, expect, mock, test } from 'bun:test'
+import { beforeEach, expect, test, vi } from 'vitest'
 
-const init = mock()
-const captureException = mock()
+const init = vi.fn()
+const captureException = vi.fn()
 
-void mock.module('@sentry/nextjs', () => ({ captureException, init }))
+vi.mock('@sentry/nextjs', () => ({ captureException, init }))
 
 const { initGlitchtip, reportPayloadError, reportRenderError } =
     await import('./glitchtip')
