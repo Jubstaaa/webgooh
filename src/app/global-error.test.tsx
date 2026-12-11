@@ -2,10 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test, vi } from 'vitest'
 
 vi.mock('@/app/fonts', () => ({ fontVariables: 'fonts' }))
-vi.mock('@sentry/nextjs', () => ({
-    captureException: vi.fn(),
-    init: vi.fn(),
-}))
+vi.mock('@jubstaa/glitchtip/next', () => ({ reportRenderError: vi.fn() }))
 
 const { default: GlobalError } = await import('./global-error')
 

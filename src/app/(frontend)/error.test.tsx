@@ -4,12 +4,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-const captureException = vi.fn()
+const reportRenderError = vi.fn()
 
-vi.mock('@sentry/nextjs', () => ({
-    captureException,
-    init: vi.fn(),
-}))
+vi.mock('@jubstaa/glitchtip/next', () => ({ reportRenderError }))
 
 const { default: ErrorPage } = await import('./error')
 
@@ -34,7 +31,7 @@ describe('ErrorPage', () => {
         beforeEach(() => {
             GlobalRegistrator.register({ url: 'http://localhost/' })
             Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-            captureException.mockClear()
+            reportRenderError.mockClear()
         })
 
         afterEach(async () => {
@@ -49,7 +46,7 @@ describe('ErrorPage', () => {
             )
             act(() => root.render(<ErrorPage error={error} retry={() => {}} />))
 
-            expect(captureException).toHaveBeenCalledWith(error)
+            expect(reportRenderError).toHaveBeenCalledWith(error)
         })
     })
 })
