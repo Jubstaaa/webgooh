@@ -1,11 +1,11 @@
 'use client'
 
+import { reportRenderError } from '@jubstaa/glitchtip/next'
 import Link from 'next/link'
 import { useEffect } from 'react'
 
 import { StatusMessage } from '@/components/status-message'
 import { Button } from '@/components/ui/button'
-import { reportRenderError } from '@/lib/glitchtip'
 
 export interface ErrorBoundaryProps {
     error: unknown
