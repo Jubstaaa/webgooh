@@ -1,11 +1,11 @@
 import type { Category, Post, Project, Service } from '@payload-types'
 
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const revalidated: string[] = []
 const profiles: unknown[] = []
 
-void mock.module('next/cache', () => ({
+vi.mock('next/cache', () => ({
     revalidatePath: (path: string) => revalidated.push(path),
     revalidateTag: (tag: string, profile: unknown) => {
         revalidated.push(tag)

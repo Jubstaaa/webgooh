@@ -1,6 +1,6 @@
 import type { FieldHook, TextField } from 'payload'
 
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 import { slugField } from './slug'
 

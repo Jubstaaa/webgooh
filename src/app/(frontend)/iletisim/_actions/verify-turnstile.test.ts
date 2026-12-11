@@ -3,26 +3,26 @@ import {
     beforeEach,
     describe,
     expect,
-    mock,
-    spyOn,
+    type MockInstance,
     test,
-} from 'bun:test'
+    vi,
+} from 'vitest'
 
 import { clientIp, verifyTurnstile } from './verify-turnstile'
 
 function siteverify(body: unknown, init?: ResponseInit) {
-    return mock((_url: string, _init: RequestInit) =>
+    return vi.fn((_url: string, _init: RequestInit) =>
         Promise.resolve(Response.json(body, init))
     )
 }
 
 describe('verifyTurnstile', () => {
     beforeEach(() => {
-        spyOn(console, 'error').mockImplementation(() => undefined)
+        vi.spyOn(console, 'error').mockImplementation(() => undefined)
     })
 
     afterEach(() => {
-        mock.restore()
+        vi.restoreAllMocks()
     })
 
     test('fails closed without a secret, never calling Cloudflare', async () => {
@@ -59,15 +59,15 @@ describe('verifyTurnstile', () => {
     })
 
     test('aborts a siteverify call that hangs', async () => {
-        const fetcher = mock(
+        const fetcher = vi.fn(
             (_url: string, init: RequestInit) =>
                 new Promise<Response>((_resolve, reject) => {
                     if (init.signal?.aborted) reject(new Error('aborted'))
                 })
         )
-        const spy = spyOn(AbortSignal, 'timeout').mockImplementation(() =>
-            AbortSignal.abort()
-        )
+        const spy = vi
+            .spyOn(AbortSignal, 'timeout')
+            .mockImplementation(() => AbortSignal.abort())
 
         const ok = await verifyTurnstile({
             fetcher,
@@ -98,12 +98,12 @@ describe('verifyTurnstile', () => {
 })
 
 describe('verifyTurnstile logging', () => {
-    let consoleError: ReturnType<typeof spyOn<Console, 'error'>>
+    let consoleError: MockInstance<Console['error']>
 
     beforeEach(() => {
-        consoleError = spyOn(console, 'error').mockImplementation(
-            () => undefined
-        )
+        consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => undefined)
     })
 
     afterEach(() => {

@@ -1,7 +1,7 @@
-import { describe, expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test, vi } from 'vitest'
 
-void mock.module('@/app/fonts', () => ({ fontVariables: 'fonts' }))
+vi.mock('@/app/fonts', () => ({ fontVariables: 'fonts' }))
 
 const { default: GlobalNotFound, metadata } = await import('./global-not-found')
 

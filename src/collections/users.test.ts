@@ -1,19 +1,14 @@
-import { afterEach, describe, expect, test } from 'bun:test'
-
-import type * as UsersModule from './users'
-
-const originalEnv = process.env.NODE_ENV
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 async function usersAuthIn(nodeEnv: string) {
-    Object.assign(process.env, { NODE_ENV: nodeEnv })
-    const { Users } = (await import(
-        `./users?env=${nodeEnv}`
-    )) as typeof UsersModule
+    vi.stubEnv('NODE_ENV', nodeEnv)
+    vi.resetModules()
+    const { Users } = await import('./users')
     return typeof Users.auth === 'object' ? Users.auth : {}
 }
 
 afterEach(() => {
-    Object.assign(process.env, { NODE_ENV: originalEnv })
+    vi.unstubAllEnvs()
 })
 
 describe('Users auth', () => {

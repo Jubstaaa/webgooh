@@ -1,10 +1,10 @@
-import { describe, expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test, vi } from 'vitest'
 
-void mock.module('@/app/fonts', () => ({ fontVariables: 'fonts' }))
-void mock.module('@sentry/nextjs', () => ({
-    captureException: mock(),
-    init: mock(),
+vi.mock('@/app/fonts', () => ({ fontVariables: 'fonts' }))
+vi.mock('@sentry/nextjs', () => ({
+    captureException: vi.fn(),
+    init: vi.fn(),
 }))
 
 const { default: GlobalError } = await import('./global-error')

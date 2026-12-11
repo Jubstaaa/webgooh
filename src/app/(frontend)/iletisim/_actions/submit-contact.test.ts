@@ -4,29 +4,29 @@ import {
     beforeEach,
     describe,
     expect,
-    mock,
-    spyOn,
     test,
-} from 'bun:test'
+    vi,
+} from 'vitest'
 
-const create = mock((_args: { collection: string; data: unknown }) =>
+const create = vi.fn((_args: { collection: string; data: unknown }) =>
     Promise.resolve({ id: 1 })
 )
 
-void mock.module('next/headers', () => ({
+vi.mock('server-only', () => ({}))
+vi.mock('next/headers', () => ({
     headers: () =>
         Promise.resolve(new Headers({ 'cf-connecting-ip': '1.2.3.4' })),
 }))
-const findServices = mock(() =>
+const findServices = vi.fn(() =>
     Promise.resolve({ docs: [{ title: 'Web Geliştirme' }] })
 )
 
-void mock.module('next/cache', () => ({
+vi.mock('next/cache', () => ({
     revalidatePath: () => {},
     revalidateTag: () => {},
     unstable_cache: <T>(fn: T) => fn,
 }))
-void mock.module('@/lib/payload', () => ({
+vi.mock('@/lib/payload', () => ({
     getPayloadClient: () =>
         Promise.resolve({
             create,
@@ -37,10 +37,10 @@ void mock.module('@/lib/payload', () => ({
 const { submitContact } = await import('./submit-contact')
 
 const realFetch = globalThis.fetch
-const siteverify = mock((_url: string, _init: RequestInit) =>
+const siteverify = vi.fn((_url: string, _init: RequestInit) =>
     Promise.resolve(Response.json({ success: true }))
 )
-const consoleError = spyOn(console, 'error').mockImplementation(() => {})
+const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
 const valid = {
     'cf-turnstile-response': 'token',

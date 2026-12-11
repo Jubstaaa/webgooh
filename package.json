@@ -20,7 +20,7 @@
         "lint": "eslint . --max-warnings 0",
         "format": "prettier . --write",
         "format:check": "prettier . --check",
-        "test": "bun test",
+        "test": "vitest run",
         "audit": "bun audit --audit-level=high",
         "generate:types": "payload generate:types",
         "generate:importmap": "payload generate:importmap",
@@ -72,11 +72,11 @@
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@tailwindcss/typography": "^0.5.16",
-        "@types/bun": "^1.4.4",
         "@types/node": "^26",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@typescript/native": "npm:typescript@^7.0.2",
+        "@vitest/coverage-v8": "^5.1.2",
         "dependency-cruiser": "18.8.0",
         "eslint": "^10.15.0",
         "eslint-config-next": "16.4.6",
@@ -87,7 +87,8 @@
         "prettier-plugin-tailwindcss": "^0.8.1",
         "shadcn": "^4.24.1",
         "tailwindcss": "^4.3.5",
-        "typescript": "npm:@typescript/typescript6@^6.0.2"
+        "typescript": "npm:@typescript/typescript6@^6.0.2",
+        "vitest": "^5.1.2"
     },
     "trustedDependencies": [
         "unrs-resolver"

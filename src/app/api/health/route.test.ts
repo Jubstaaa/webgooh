@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 let count: (collection: string) => Promise<{ totalDocs: number }> = () =>
     Promise.resolve({ totalDocs: 3 })
 
-void mock.module('@/lib/payload', () => ({
+vi.mock('@/lib/payload', () => ({
     getPayloadClient: () =>
         Promise.resolve({
             count: ({ collection }: { collection: string }) =>
@@ -30,7 +30,7 @@ describe('GET /api/health', () => {
     test('answers 503 and logs the cause when the query fails', async () => {
         const failure = new Error('SQLITE_CORRUPT')
         count = () => Promise.reject(failure)
-        const log = spyOn(console, 'error').mockImplementation(() => {})
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {})
 
         const response = await GET()
 
@@ -43,7 +43,7 @@ describe('GET /api/health', () => {
     test('answers 503 for an empty database when data is required', async () => {
         process.env.HEALTH_REQUIRE_DATA = 'true'
         count = () => Promise.resolve({ totalDocs: 0 })
-        const log = spyOn(console, 'error').mockImplementation(() => {})
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {})
 
         const response = await GET()
 

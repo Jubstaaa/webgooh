@@ -1,14 +1,4 @@
 import {
-    afterEach,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    mock,
-    spyOn,
-    test,
-} from 'bun:test'
-import {
     createLocalJWKSet,
     errors,
     exportJWK,
@@ -17,6 +7,16 @@ import {
     SignJWT,
 } from 'jose'
 import { APIError, type Payload, ValidationError } from 'payload'
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    type MockInstance,
+    test,
+    vi,
+} from 'vitest'
 
 import {
     cloudflareAccess,
@@ -65,7 +65,7 @@ function authenticate(
 }
 
 function fakePayload() {
-    const find = mock(({ where }: { where: { email: { equals: string } } }) =>
+    const find = vi.fn(({ where }: { where: { email: { equals: string } } }) =>
         Promise.resolve({
             docs: [{ email: where.email.equals, id: 1, name: 'editor' }],
         })
@@ -178,9 +178,9 @@ describe('cloudflare access strategy', () => {
             collection: 'users',
             errors: [{ message: 'new@example.com is taken', path: 'email' }],
         })
-        const consoleError = spyOn(console, 'error').mockImplementation(
-            () => {}
-        )
+        const consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => {})
         const payload = {
             create: () => Promise.reject(failure),
             find: () => Promise.resolve({ docs: [] }),
@@ -211,9 +211,9 @@ describe('cloudflare access strategy', () => {
             new Error('constraint failed for new@example.com'),
             { code: 'SQLITE_CONSTRAINT' }
         )
-        const consoleError = spyOn(console, 'error').mockImplementation(
-            () => {}
-        )
+        const consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => {})
         const payload = {
             create: () => Promise.reject(failure),
             find: () => Promise.resolve({ docs: [] }),
@@ -263,8 +263,8 @@ describe('cloudflare access strategy', () => {
         })
 
         expect(result.user?.email).toBe('editor@example.com')
-        expect(result.responseHeaders?.get('set-cookie')).toStartWith(
-            'payload-token='
+        expect(result.responseHeaders?.get('set-cookie')).toMatch(
+            /^payload-token=/
         )
     })
 
@@ -274,9 +274,9 @@ describe('cloudflare access strategy', () => {
         delete env.CF_ACCESS_TEAM_DOMAIN
         delete env.CF_ACCESS_AUD
         env.NODE_ENV = 'production'
-        const consoleError = spyOn(console, 'error').mockImplementation(
-            () => {}
-        )
+        const consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => {})
         const token = await sign({ email: 'a@example.com' })
         const { payload } = fakePayload()
 
@@ -297,10 +297,10 @@ describe('cloudflare access strategy', () => {
 })
 
 describe('cloudflare access assertion logging', () => {
-    let consoleError: ReturnType<typeof spyOn<Console, 'error'>>
+    let consoleError: MockInstance<Console['error']>
 
     beforeEach(() => {
-        consoleError = spyOn(console, 'error').mockImplementation(() => {})
+        consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     })
 
     afterEach(() => {

@@ -1,8 +1,8 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import type { ContactState } from '../_actions/submit-contact'
 
@@ -50,7 +50,7 @@ describe('ContactForm', () => {
         })
 
         async function submit(result: ContactState) {
-            const action = mock(() => Promise.resolve(result))
+            const action = vi.fn(() => Promise.resolve(result))
             root = createRoot(
                 document.body.appendChild(document.createElement('div'))
             )

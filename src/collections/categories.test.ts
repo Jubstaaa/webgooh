@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const revalidated: string[] = []
 
-void mock.module('next/cache', () => ({
+vi.mock('next/cache', () => ({
     revalidatePath: (path: string) => revalidated.push(path),
     revalidateTag: (tag: string) => revalidated.push(tag),
 
