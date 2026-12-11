@@ -1,13 +1,10 @@
-import { glitchtipOptions } from '@jubstaa/glitchtip'
 import { beforeEach, expect, test, vi } from 'vitest'
 
-const init = vi.fn()
 const captureException = vi.fn()
 
-vi.mock('@sentry/nextjs', () => ({ captureException, init }))
+vi.mock('@sentry/nextjs', () => ({ captureException }))
 
-const { initGlitchtip, reportPayloadError, reportRenderError } =
-    await import('./glitchtip')
+const { reportPayloadError } = await import('./glitchtip')
 
 type HookArgs = Parameters<typeof reportPayloadError>[0]
 
@@ -18,35 +15,7 @@ function payloadError(status?: number): HookArgs {
 }
 
 beforeEach(() => {
-    init.mockClear()
     captureException.mockClear()
-})
-
-test.each([undefined, ''])('does not initialise for DSN %p', dsn => {
-    initGlitchtip(dsn)
-    expect(init).not.toHaveBeenCalled()
-})
-
-test('initialises with the shared privacy options and no tracing', () => {
-    initGlitchtip('https://key@errors.example/1')
-    const options = init.mock.calls[0]?.[0]
-    expect(options).toMatchObject({
-        ...glitchtipOptions,
-        dsn: 'https://key@errors.example/1',
-    })
-    expect(options).not.toHaveProperty('tracesSampleRate')
-    expect(options).not.toHaveProperty('replaysSessionSampleRate')
-})
-
-test('reports a client render error', () => {
-    const error = new Error('boom')
-    reportRenderError(error)
-    expect(captureException).toHaveBeenCalledWith(error)
-})
-
-test('does not report again an error the server already reported', () => {
-    reportRenderError(Object.assign(new Error('boom'), { digest: '42' }))
-    expect(captureException).not.toHaveBeenCalled()
 })
 
 test.each([undefined, 500, 503])(
