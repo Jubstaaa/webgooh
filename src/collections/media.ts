@@ -1,14 +1,14 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, authenticated } from '@/access'
+import { admin, anyone } from '@/access'
 
 export const Media: CollectionConfig = {
     access: {
-        create: authenticated,
-        delete: authenticated,
+        create: admin,
+        delete: admin,
 
         read: anyone,
-        update: authenticated,
+        update: admin,
     },
     fields: [
         {

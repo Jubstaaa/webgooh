@@ -21,7 +21,7 @@ One Next.js standalone app with Payload CMS 3 in the same process and SQLite on 
 
 - The image is built against an empty, freshly migrated database, because the live one holds leads and never leaves the droplet. So content routes are `force-dynamic` over the data cache, and `[slug]` routes are generated on first request (ISR). The data cache starts empty on every release.
 - Production never pushes schema: `src/migrations` is the only path, applied at server start before the container turns healthy. Migrations stay backward compatible for one release (add, never rename or drop what the running release reads), so a rollback can run on the migrated schema.
-- The contact form fails closed without Turnstile, and has a honeypot and schema-validated input; rate limiting belongs at the Cloudflare edge. Admin sign-in trusts only the signed `Cf-Access-Jwt-Assertion`, verified against the team's JWKS and audience.
+- The contact form fails closed without Turnstile, and has a honeypot and schema-validated input; rate limiting belongs at the Cloudflare edge. Admin sign-in trusts only the signed `Cf-Access-Jwt-Assertion`, verified against the team's JWKS and audience, and admits only the addresses in `ADMIN_EMAILS` (`config/deploy.yml`), whatever the Access policy allows.
 - Errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip); Payload API errors of 500 and above are reported from its `afterError` hook, because Payload answers them itself.
 - `package.json` overrides `happy-dom` (Payload pins `@lexical/headless` 0.50, which asks for a vulnerable 20.x, and the site never runs Lexical's server-side HTML conversion) and `dompurify` (`monaco-editor` pins a vulnerable 3.4.17). Drop them once Payload ships `@lexical/headless` 0.53 and `monaco-editor` depends on DOMPurify 3.5.
 
@@ -36,7 +36,7 @@ docker compose up --watch
 
 This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The SQLite database lives in the `data` volume at `/workspace/data/webgooh.db`. For the contact form, use Cloudflare's Turnstile test pair from `.env.example`.
 
-Open `http://localhost:3000/admin` and create the first admin user on the sign-up screen. Local development uses Payload's push mode; never run `bun run migrate` against a database that development pushed to.
+Open `http://localhost:3000/admin` and create the first admin user on the sign-up screen, with an address listed in `ADMIN_EMAILS`: only those users get into the panel and the leads. Local development uses Payload's push mode; never run `bun run migrate` against a database that development pushed to.
 
 Install the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs) once; they run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push:
 

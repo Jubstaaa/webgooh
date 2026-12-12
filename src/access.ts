@@ -1,5 +1,13 @@
-import type { Access } from 'payload'
+import type { Access, PayloadRequest } from 'payload'
+
+import { adminEmails } from '@/lib/env'
 
 export const anyone: Access = () => true
 
-export const authenticated: Access = ({ req }) => Boolean(req.user)
+export function admin({ req }: { req: PayloadRequest }) {
+    const email = req.user?.email
+
+    return (
+        email !== undefined && adminEmails(process.env).has(email.toLowerCase())
+    )
+}

@@ -1,14 +1,15 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access'
+import { admin } from '@/access'
 import { cloudflareAccess } from '@/lib/cloudflare-access'
 
 export const Users: CollectionConfig = {
     access: {
-        create: authenticated,
-        delete: authenticated,
-        read: authenticated,
-        update: authenticated,
+        admin,
+        create: admin,
+        delete: admin,
+        read: admin,
+        update: admin,
     },
     admin: {
         defaultColumns: ['name', 'email'],

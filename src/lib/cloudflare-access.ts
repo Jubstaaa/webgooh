@@ -9,6 +9,7 @@ import {
 import { generatePayloadCookie, getFieldsToSign, jwtSign } from 'payload'
 import { z } from 'zod'
 
+import { adminEmails } from './env'
 import { errorSummary } from './error-summary'
 
 const ASSERTION_HEADER = 'cf-access-jwt-assertion'
@@ -16,6 +17,7 @@ const ASSERTION_HEADER = 'cf-access-jwt-assertion'
 const accessClaims = z.object({ email: z.email() })
 
 interface AccessConfig {
+    admins: ReadonlySet<string>
     audience: string
     issuer: string
     keys: JWTVerifyGetKey
@@ -35,7 +37,7 @@ export function createCloudflareAccessStrategy(
 
             const email = await verifiedEmail(assertion, config)
 
-            if (!email) return { user: null }
+            if (!email || !config.admins.has(email)) return { user: null }
 
             const { docs } = await payload.find({
                 collection: 'users',
@@ -96,8 +98,16 @@ function accessConfigFromEnv(): AccessConfig | null {
         return fromEnv
     }
 
+    const admins = adminEmails(process.env)
+    if (admins.size === 0 && process.env.NODE_ENV === 'production') {
+        console.error(
+            'Cloudflare Access sign-in admits nobody: set ADMIN_EMAILS.'
+        )
+    }
+
     const issuer = new URL(teamDomain).origin
     fromEnv = {
+        admins,
         audience,
         issuer,
         keys: createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer)),

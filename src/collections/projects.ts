@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access'
+import { admin } from '@/access'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
 
@@ -8,10 +8,10 @@ import { projectHooks } from './hooks/revalidate'
 
 export const Projects: CollectionConfig = {
     access: {
-        create: authenticated,
-        delete: authenticated,
-        read: authenticated,
-        update: authenticated,
+        create: admin,
+        delete: admin,
+        read: admin,
+        update: admin,
     },
     admin: {
         defaultColumns: ['title', 'client', 'order'],

@@ -49,10 +49,15 @@ beforeAll(async () => {
 
 function authenticate(
     headers: Record<string, string>,
-    config: null | { audience: string; issuer: string; keys: JWTVerifyGetKey }
+    config: null | {
+        admins: ReadonlySet<string>
+        audience: string
+        issuer: string
+        keys: JWTVerifyGetKey
+    }
 ) {
     const strategy = createCloudflareAccessStrategy(() => config)
-    const { find, payload } = fakePayload()
+    const { create, find, payload } = fakePayload()
 
     return Promise.resolve(
         strategy.authenticate({
@@ -61,7 +66,7 @@ function authenticate(
             payload,
             strategyName: strategy.name,
         })
-    ).then(result => ({ find, result }))
+    ).then(result => ({ create, find, result }))
 }
 
 function fakePayload() {
@@ -70,8 +75,9 @@ function fakePayload() {
             docs: [{ email: where.email.equals, id: 1, name: 'editor' }],
         })
     )
+    const create = vi.fn()
 
-    return { find, payload: { find } as unknown as Payload }
+    return { create, find, payload: { create, find } as unknown as Payload }
 }
 
 function sign(
@@ -97,7 +103,18 @@ function sign(
         .sign(key)
 }
 
-const config = () => ({ audience: AUDIENCE, issuer: TEAM_DOMAIN, keys })
+const ADMINS = new Set([
+    'a@example.com',
+    'editor@example.com',
+    'new@example.com',
+])
+
+const config = () => ({
+    admins: ADMINS,
+    audience: AUDIENCE,
+    issuer: TEAM_DOMAIN,
+    keys,
+})
 
 describe('cloudflare access strategy', () => {
     test('ignores a plain identity header without a signed assertion', async () => {
@@ -158,6 +175,30 @@ describe('cloudflare access strategy', () => {
 
         expect(result.user).toBeNull()
         expect(find).not.toHaveBeenCalled()
+    })
+
+    test('valid JWT, unlisted email -> null, no create', async () => {
+        const token = await sign({ email: 'visitor@example.com' })
+        const { create, find, result } = await authenticate(
+            { 'cf-access-jwt-assertion': token },
+            config()
+        )
+
+        expect(result.user).toBeNull()
+        expect(find).not.toHaveBeenCalled()
+        expect(create).not.toHaveBeenCalled()
+    })
+
+    test('admits nobody with an empty allowlist, even an existing user', async () => {
+        const token = await sign({ email: 'editor@example.com' })
+        const { create, find, result } = await authenticate(
+            { 'cf-access-jwt-assertion': token },
+            { ...config(), admins: new Set() }
+        )
+
+        expect(result.user).toBeNull()
+        expect(find).not.toHaveBeenCalled()
+        expect(create).not.toHaveBeenCalled()
     })
 
     test('takes the identity from a valid token, not the plain header', async () => {
@@ -266,6 +307,33 @@ describe('cloudflare access strategy', () => {
         expect(result.responseHeaders?.get('set-cookie')).toMatch(
             /^payload-token=/
         )
+    })
+
+    test('says so in production when ADMIN_EMAILS admits nobody', async () => {
+        vi.stubEnv('NODE_ENV', 'production')
+        vi.stubEnv('CF_ACCESS_TEAM_DOMAIN', TEAM_DOMAIN)
+        vi.stubEnv('CF_ACCESS_AUD', AUDIENCE)
+        vi.stubEnv('ADMIN_EMAILS', '')
+        vi.resetModules()
+        const consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => {})
+        const { cloudflareAccess: fresh } = await import('./cloudflare-access')
+        const { payload } = fakePayload()
+
+        const result = await fresh.authenticate({
+            canSetHeaders: false,
+            headers: new Headers(),
+            payload,
+            strategyName: fresh.name,
+        })
+
+        vi.unstubAllEnvs()
+        expect(result.user).toBeNull()
+        expect(consoleError).toHaveBeenCalledWith(
+            'Cloudflare Access sign-in admits nobody: set ADMIN_EMAILS.'
+        )
+        consoleError.mockRestore()
     })
 
     test('is switched off, and says so in production, without the Access settings', async () => {
@@ -413,7 +481,7 @@ describe('cloudflare access assertion logging', () => {
             canSetHeaders: false,
             headers: new Headers({
                 'cf-access-jwt-assertion': await sign({
-                    email: 'n@example.com',
+                    email: 'new@example.com',
                 }),
             }),
             payload,
