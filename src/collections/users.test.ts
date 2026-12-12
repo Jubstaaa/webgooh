@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+vi.mock('@/lib/cloudflare-access', () => ({
+    cloudflareAccess: { authenticate: vi.fn(), name: 'cloudflare-access' },
+}))
+
 async function usersAuthIn(nodeEnv: string) {
     vi.stubEnv('NODE_ENV', nodeEnv)
     vi.resetModules()

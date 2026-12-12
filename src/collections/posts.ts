@@ -1,16 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access'
+import { admin } from '@/access'
 import { slugField } from '@/fields/slug'
 
 import { postHooks } from './hooks/revalidate'
 
 export const Posts: CollectionConfig = {
     access: {
-        create: authenticated,
-        delete: authenticated,
-        read: authenticated,
-        update: authenticated,
+        create: admin,
+        delete: admin,
+        read: admin,
+        update: admin,
     },
     admin: {
         defaultColumns: ['title', 'slug', 'publishedAt', '_status'],

@@ -1,13 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
-import { authenticated } from '@/access'
+import { admin } from '@/access'
 import { revalidateGlobal } from '@/collections/hooks/revalidate'
 import { cacheTags } from '@/lib/cache-tags'
 
 export const SiteSettings: GlobalConfig = {
     access: {
-        read: authenticated,
-        update: authenticated,
+        read: admin,
+        update: admin,
     },
     admin: {
         group: 'Ayarlar',

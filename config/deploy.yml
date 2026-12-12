@@ -55,6 +55,7 @@ env:
         HEALTH_REQUIRE_DATA: 'true'
         CF_ACCESS_TEAM_DOMAIN: https://webgooh.cloudflareaccess.com
         CF_ACCESS_AUD: 15bc585c2bd0dfa27e9be96ce0726b50c75a04b362e2e66585987c3f7f2b1ba0
+        ADMIN_EMAILS: ilkerbalcilartr@gmail.com
 
 retain_containers: 2
 deploy_timeout: 60

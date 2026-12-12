@@ -82,6 +82,7 @@ export async function submitContact(
                     ? {}
                     : { service: parsed.data.service }),
             },
+            overrideAccess: true,
         })
 
         return {

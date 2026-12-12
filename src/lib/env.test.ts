@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { parseRuntimeEnv, siteIndexable } from './env'
+import { adminEmails, parseRuntimeEnv, siteIndexable } from './env'
 
 const complete = {
     DATABASE_URI: 'file:/app/data/webgooh.db',
@@ -114,5 +114,28 @@ describe('siteIndexable', () => {
         expect(siteIndexable({ SITE_INDEXABLE: 'true' })).toBe(true)
         expect(siteIndexable({ SITE_INDEXABLE: '1' })).toBe(false)
         expect(siteIndexable({})).toBe(false)
+    })
+})
+
+describe('adminEmails', () => {
+    test('reads a comma-separated list, trimmed and lower-cased', () => {
+        expect([
+            ...adminEmails({
+                ADMIN_EMAILS: ' Owner@Example.com ,b@example.com,',
+            }),
+        ]).toEqual(['owner@example.com', 'b@example.com'])
+    })
+
+    test.each([undefined, '', 'not-an-email,owner@example.com'])(
+        'admits nobody for %p',
+        value => {
+            expect(adminEmails({ ADMIN_EMAILS: value }).size).toBe(0)
+        }
+    )
+
+    test('parseRuntimeEnv rejects an ADMIN_EMAILS entry that is not an address', () => {
+        expect(() =>
+            parseRuntimeEnv({ ...complete, ADMIN_EMAILS: 'owner' })
+        ).toThrow('ADMIN_EMAILS')
     })
 })
