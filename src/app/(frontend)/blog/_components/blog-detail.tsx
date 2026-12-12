@@ -12,6 +12,7 @@ import { RichText } from '@/components/rich-text'
 import { SectionHeading } from '@/components/section-heading'
 import { mediaAlt, mediaUrl } from '@/lib/media'
 import { readingMinutes } from '@/lib/reading-time'
+import { absoluteUrl } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site.mjs'
 
 interface BlogDetailProps {
@@ -39,7 +40,7 @@ export function BlogDetail({ post, related }: BlogDetailProps) {
                     'datePublished': post.publishedAt,
                     'description': post.excerpt,
                     'headline': post.title,
-                    'image': cover ? `${SITE_URL}${cover}` : undefined,
+                    'image': cover ? absoluteUrl(cover) : undefined,
                     'mainEntityOfPage': `${SITE_URL}/blog/${post.slug}`,
                     'publisher': { '@type': 'Organization', 'name': 'Webgooh' },
                 }}
