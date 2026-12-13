@@ -3,17 +3,16 @@ import type { MetadataRoute } from 'next'
 import { siteIndexable } from '@/lib/env'
 import { SITE_URL } from '@/lib/site.mjs'
 
-const INDEXABLE = siteIndexable(process.env)
+export const dynamic = 'force-dynamic'
 
 export default function robots(): MetadataRoute.Robots {
-    if (!INDEXABLE) {
+    if (!siteIndexable(process.env)) {
         return {
             rules: { disallow: '/', userAgent: '*' },
         }
     }
 
     return {
-        host: SITE_URL,
         rules: {
             allow: '/',
             disallow: ['/admin', '/api'],

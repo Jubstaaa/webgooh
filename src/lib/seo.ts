@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 
+import { SITE_URL } from '@/lib/site.mjs'
+
 import { type MediaLike, mediaUrl } from './media'
 
 interface BuildMetadataArgs {
@@ -14,6 +16,10 @@ interface SeoGroup {
     description?: null | string | undefined
     image?: MediaLike | undefined
     title?: null | string | undefined
+}
+
+export function absoluteUrl(url: string) {
+    return new URL(url, SITE_URL).href
 }
 
 export function buildMetadata({
@@ -32,7 +38,7 @@ export function buildMetadata({
         description: metaDescription,
         openGraph: {
             description: metaDescription,
-            images: ogImage ? [{ url: ogImage }] : undefined,
+            ...(ogImage ? { images: [{ url: ogImage }] } : {}),
             title: metaTitle,
             url: path,
         },
@@ -40,7 +46,7 @@ export function buildMetadata({
         twitter: {
             card: 'summary_large_image',
             description: metaDescription,
-            images: ogImage ? [ogImage] : undefined,
+            ...(ogImage ? { images: [ogImage] } : {}),
             title: metaTitle,
         },
     }
